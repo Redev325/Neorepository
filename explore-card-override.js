@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV17) return;
-  window.__neoSimpleGameUIV17 = true;
+  if (window.__neoSimpleGameUIV18) return;
+  window.__neoSimpleGameUIV18 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -658,8 +658,10 @@
     var handler = function (event) {
       if (event.target && event.target.closest &&
           event.target.closest('button[aria-label*="favorite" i]')) return;
-      event.preventDefault();
-      event.stopPropagation();
+
+      // Keep the original click flowing to the app's React card handler.
+      // React opens the shared viewer; this handler only records which game
+      // was selected so the viewer can load the correct game content.
       setSelectedGame(gameKey);
       scheduleViewerActivation();
     };
