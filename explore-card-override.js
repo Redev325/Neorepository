@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV21) return;
-  window.__neoSimpleGameUIV21 = true;
+  if (window.__neoSimpleGameUIV22) return;
+  window.__neoSimpleGameUIV22 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -25,6 +25,10 @@
   var VS_FLEETWAY_THUMBNAIL = '/assets/Vsfleetway.png';
   var VS_FLEETWAY_ICON = '/assets/VSfleetway.png';
   var VS_FLEETWAY_GAME_URL = '/game/Friday%20Night%20Funkin%27_%20Chaos%20Nightmare%20-%20Sonic%20Vs.%20Fleetway.html';
+  var WEDNESDAY_TITLE = "Wednesday's Infidelity";
+  var WEDNESDAY_THUMBNAIL = "/assets/Wednesday%27sinfidelitybanner.png";
+  var WEDNESDAY_ICON = '/assets/Wilogo.png';
+  var WEDNESDAY_GAME_URL = '/game/Friday%20Night%20Funkin%E2%80%99%20Wednesday%27s%20Infidelity.html';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -88,6 +92,7 @@
     if (base === 'placeholder 010' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pocket edition') return 'minecraft-pe';
     if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
+    if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
     if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
@@ -595,6 +600,44 @@
         }
       }
     }
+    if (gameKey === 'wednesdays-infidelity') {
+      title.textContent = WEDNESDAY_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+
+      var wednesdayThumbnail = preview.querySelector('.neo-wednesdays-infidelity-card-image');
+      if (!wednesdayThumbnail) {
+        wednesdayThumbnail = document.createElement('img');
+        wednesdayThumbnail.className = 'neo-wednesdays-infidelity-card-image';
+        preview.appendChild(wednesdayThumbnail);
+      }
+      if (wednesdayThumbnail.getAttribute('src') !== WEDNESDAY_THUMBNAIL) {
+        wednesdayThumbnail.src = WEDNESDAY_THUMBNAIL;
+      }
+      wednesdayThumbnail.alt = WEDNESDAY_TITLE;
+      wednesdayThumbnail.loading = 'lazy';
+      wednesdayThumbnail.decoding = 'async';
+      wednesdayThumbnail.draggable = false;
+      wednesdayThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+      var wednesdayChildren = Array.prototype.slice.call(preview.children);
+      for (var wed = 0; wed < wednesdayChildren.length; wed++) {
+        var wednesdayChild = wednesdayChildren[wed];
+        if (wednesdayChild === wednesdayThumbnail || wednesdayChild.tagName === 'BUTTON') continue;
+        wednesdayChild.style.display = 'none';
+        wednesdayChild.style.visibility = 'hidden';
+      }
+
+      var wednesdayTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var wedt = 0; wedt < wednesdayTextNodes.length; wedt++) {
+        var wednesdayText = exactText(wednesdayTextNodes[wedt]);
+        if (/^Placeholder\\s*013(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(wednesdayText)) {
+          wednesdayTextNodes[wedt].textContent = WEDNESDAY_TITLE;
+        }
+      }
+    }
     if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
@@ -825,10 +868,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -909,7 +952,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE) {
           title = candidate;
           break;
         }
@@ -935,6 +978,7 @@
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_ICON :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_ICON :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_ICON :
+      selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_ICON :
       '';
 
     left.style.display = 'flex';
@@ -1007,6 +1051,7 @@
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
+      selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1141,7 +1186,8 @@
           parts.stage.querySelector('#neo-impostor-legacy-game') ||
           parts.stage.querySelector('#neo-impostor-v4-game') ||
           parts.stage.querySelector('#neo-accelerant-hank-game') ||
-          parts.stage.querySelector('#neo-vs-fleetway-game');
+          parts.stage.querySelector('#neo-vs-fleetway-game') ||
+          parts.stage.querySelector('#neo-wednesdays-infidelity-game');
         if (gameFrame) targets.push(gameFrame);
         targets.push(parts.stage);
       }
@@ -2073,6 +2119,40 @@
     }
   }
 
+  function embedWednesdaysInfidelity(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'wednesdays-infidelity') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+
+    var iframe = stage.querySelector('#neo-wednesdays-infidelity-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-wednesdays-infidelity-game';
+      iframe.src = WEDNESDAY_GAME_URL;
+      iframe.title = WEDNESDAY_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    } else {
+      iframe.style.display = 'block';
+      iframe.style.visibility = 'visible';
+      iframe.style.pointerEvents = 'auto';
+    }
+  }
+
   function embedSuggestionsForm(root, stage) {
     if (!root || !stage || getSelectedGame() !== 'suggestions') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
@@ -2108,7 +2188,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -2186,7 +2266,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2200,6 +2280,7 @@
           selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
           selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
+      selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -2253,6 +2334,7 @@
     if (selectedGame === 'minecraft-pe') embedMinecraftPE(root, parts.stage);
     if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
     if (selectedGame === 'vs-fleetway') embedVsFleetway(root, parts.stage);
+    if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
   }
 
   function scheduleViewerActivation() {
