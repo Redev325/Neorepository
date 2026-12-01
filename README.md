@@ -1,9 +1,4 @@
-# Neo Browser
 
-Neo Browser officially built in using NEO search™ you can now search up about anything in the neo browser (coulldn't use duckduck go or microsoft bing so i resorted to my own browser)
-enjoy playing games watching youtube or whatever might comfort you using the new browser The games section will be next to come.
-
-Neo Browser can be served as a static website at your existing `.devs.surf` address. **Devs.Surf supplies the subdomain and DNS; it does not execute a server-side proxy by itself.** This static-only browser mode does not require Bunny Edge Scripting, Render, Railway, or another proxy backend.
 
 ## Static-only browser navigation
 
