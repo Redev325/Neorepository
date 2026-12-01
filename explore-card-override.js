@@ -505,7 +505,7 @@
       var minecraftTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
       for (var mct = 0; mct < minecraftTextNodes.length; mct++) {
         var minecraftText = exactText(minecraftTextNodes[mct]);
-        if (/^Placeholder\\s*010(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(minecraftText)) {
+        if (/^Placeholder\s*010(?:\s*[—–-]\s*featured\s+game)?$/i.test(minecraftText)) {
           minecraftTextNodes[mct].textContent = 'Minecraft Pocket Edition';
         }
       }
