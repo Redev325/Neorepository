@@ -62,19 +62,20 @@
   function getGameKeyFromTitle(value) {
     var title = String(value || '').replace(/\s+/g, ' ').trim();
     var lower = title.toLowerCase();
+    // Strip the standard legacy suffix so every placeholder keeps its identity
+    // whether its source label is plain or includes "Featured Game".
+    var base = lower.replace(/\s*[—–-]\s*featured\s+game$/i, '').trim();
 
-    if (lower === FIRST_TITLE.toLowerCase() || lower === 'placeholder 1') return 'impostor';
-    if (lower === SECOND_TITLE.toLowerCase() || lower === 'placeholder 2') return 'sonic';
-    if (lower === THIRD_TITLE.toLowerCase() || lower === 'placeholder 3') return 'hank';
-    if (lower === FOURTH_TITLE.toLowerCase() || lower === 'neo game 004' ||
-        lower === 'neo game 4' || lower === 'placeholder 004') return 'vs-impostor';
-    if (lower === FIFTH_TITLE.toLowerCase() || lower === 'placeholder 005') return 'tricky';
-    if (lower === SIXTH_TITLE.toLowerCase() || lower === 'placeholder 006') return 'tricky-clowned-out';
-    if (lower === 'placeholder 008' || lower === 'fnf bloodbath' ||
-        /^placeholder\s*008\s*[—–-]\s*featured\s+game$/i.test(title)) return 'bloodbath';
-    if (lower === 'placeholder 009' || lower === CUPHEAD_TITLE.toLowerCase() ||
-        /^placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(title)) return 'cuphead';
-    if (lower === SEVENTH_TITLE.toLowerCase() || lower === 'placeholder 007') return 'suggestions';
+    if (base === FIRST_TITLE.toLowerCase() || base === 'placeholder 1') return 'impostor';
+    if (base === SECOND_TITLE.toLowerCase() || base === 'placeholder 2') return 'sonic';
+    if (base === THIRD_TITLE.toLowerCase() || base === 'placeholder 3') return 'hank';
+    if (base === FOURTH_TITLE.toLowerCase() || base === 'neo game 004' ||
+        base === 'neo game 4' || base === 'placeholder 004') return 'vs-impostor';
+    if (base === FIFTH_TITLE.toLowerCase() || base === 'placeholder 005') return 'tricky';
+    if (base === SIXTH_TITLE.toLowerCase() || base === 'placeholder 006') return 'tricky-clowned-out';
+    if (base === 'placeholder 008' || base === 'fnf bloodbath') return 'bloodbath';
+    if (base === 'placeholder 009' || base === CUPHEAD_TITLE.toLowerCase()) return 'cuphead';
+    if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
 
@@ -107,6 +108,16 @@
     for (var i = 0; i < cards.length; i++) {
       var key = getCardGameKey(cards[i]);
       if (key === 'suggestions' && isLikelyExploreCard(cards[i])) return cards[i];
+    }
+
+    // Fallback for layouts where the app has not attached its card-root class.
+    var titleNodes = document.querySelectorAll('p,h1,h2,h3,h4,span,div');
+    for (var j = 0; j < titleNodes.length; j++) {
+      if (getGameKeyFromTitle(leaf(titleNodes[j])) !== 'suggestions') continue;
+      var fallbackCard = cardFromTitle(titleNodes[j]);
+      if (!fallbackCard || !isLikelyExploreCard(fallbackCard)) continue;
+      fallbackCard.setAttribute('data-neo-game-key', 'suggestions');
+      return fallbackCard;
     }
     return null;
   }
@@ -238,7 +249,10 @@
   function getCardTitle(card, gameKey) {
     if (!card) return null;
     var markedTitle = card.querySelector('.neo-explore-card-title');
-    if (markedTitle) return markedTitle;
+    if (markedTitle) {
+      var markedKey = getGameKeyFromTitle(exactText(markedTitle));
+      if (!markedKey || markedKey === gameKey) return markedTitle;
+    }
 
     var nodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
     for (var i = 0; i < nodes.length; i++) {
