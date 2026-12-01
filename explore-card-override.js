@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV16) return;
-  window.__neoSimpleGameUIV16 = true;
+  if (window.__neoSimpleGameUIV17) return;
+  window.__neoSimpleGameUIV17 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -59,21 +59,58 @@
     if (r.width >= window.innerWidth * 0.80 || r.height >= window.innerHeight * 0.65) return false;
     return true;
   }
+  function getGameKeyFromTitle(value) {
+    var title = String(value || '').replace(/\s+/g, ' ').trim();
+    var lower = title.toLowerCase();
+
+    if (lower === FIRST_TITLE.toLowerCase() || lower === 'placeholder 1') return 'impostor';
+    if (lower === SECOND_TITLE.toLowerCase() || lower === 'placeholder 2') return 'sonic';
+    if (lower === THIRD_TITLE.toLowerCase() || lower === 'placeholder 3') return 'hank';
+    if (lower === FOURTH_TITLE.toLowerCase() || lower === 'neo game 004' ||
+        lower === 'neo game 4' || lower === 'placeholder 004') return 'vs-impostor';
+    if (lower === FIFTH_TITLE.toLowerCase() || lower === 'placeholder 005') return 'tricky';
+    if (lower === SIXTH_TITLE.toLowerCase() || lower === 'placeholder 006') return 'tricky-clowned-out';
+    if (lower === 'placeholder 008' || lower === 'fnf bloodbath' ||
+        /^placeholder\s*008\s*[—–-]\s*featured\s+game$/i.test(title)) return 'bloodbath';
+    if (lower === 'placeholder 009' || lower === CUPHEAD_TITLE.toLowerCase() ||
+        /^placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(title)) return 'cuphead';
+    if (lower === SEVENTH_TITLE.toLowerCase() || lower === 'placeholder 007') return 'suggestions';
+    return '';
+  }
+
+  function getCardGameKey(card) {
+    if (!card) return '';
+    var saved = card.getAttribute('data-neo-game-key');
+    if (saved) return saved;
+
+    var titleNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+    for (var i = 0; i < titleNodes.length; i++) {
+      var key = getGameKeyFromTitle(leaf(titleNodes[i]));
+      if (!key) continue;
+      card.setAttribute('data-neo-game-key', key);
+      return key;
+    }
+    return '';
+  }
+
   function findSuggestionsCard() {
-    // Resolve Suggestions from the real Explore card node rather than walking
-    // upward from a title and accidentally stopping at an incomplete wrapper.
+    // Persist Suggestions identity after its display text or layout changes.
+    var marked = document.querySelectorAll('.neo-explore-card[data-neo-game-key="suggestions"], .neo-explore-card[data-neo-suggestions-card="true"]');
+    for (var m = 0; m < marked.length; m++) {
+      if (isLikelyExploreCard(marked[m])) {
+        marked[m].setAttribute('data-neo-game-key', 'suggestions');
+        return marked[m];
+      }
+    }
+
     var cards = document.querySelectorAll('.neo-explore-card');
     for (var i = 0; i < cards.length; i++) {
-      var titleNodes = cards[i].querySelectorAll('p,h1,h2,h3,h4,span,div');
-      for (var j = 0; j < titleNodes.length; j++) {
-        var titleText = leaf(titleNodes[j]);
-        if (titleText === SEVENTH_TITLE || titleText === 'Placeholder 007') {
-          if (isLikelyExploreCard(cards[i])) return cards[i];
-        }
-      }
+      var key = getCardGameKey(cards[i]);
+      if (key === 'suggestions' && isLikelyExploreCard(cards[i])) return cards[i];
     }
     return null;
   }
+
 
   function findGridCardItem(card) {
     if (!card) return null;
@@ -154,55 +191,63 @@
   }
 
   function isTrackedGameTitle(title) {
-    return title === FIRST_TITLE || title === SECOND_TITLE || title === THIRD_TITLE ||
-      title === FOURTH_TITLE || title === 'Neo Game 004' || title === 'Neo Game 4' ||
-      title === 'Placeholder 1' || title === 'Placeholder 2' || title === 'Placeholder 3' ||
-      title === 'Placeholder 004' || title === FIFTH_TITLE || title === 'Placeholder 005' ||
-      title === SIXTH_TITLE || title === 'Placeholder 006' || title === 'Placeholder 008' ||
-      title === 'Fnf Bloodbath' || title === 'Placeholder 009' || title === CUPHEAD_TITLE ||
-      /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(title);
+    return !!getGameKeyFromTitle(title) && getGameKeyFromTitle(title) !== 'suggestions';
   }
 
   function findCards() {
-    var nodes = document.querySelectorAll('p,h1,h2,h3,h4,span,div'), cards = [];
+    var cards = [];
     var suggestionsCard = findSuggestionsCard();
-    for (var i = 0; i < nodes.length; i++) {
-      var t = leaf(nodes[i]);
-      // Scan the configured game slots, including Bloodbath after its title is changed.
-      // Keeping the renamed Bloodbath card tracked prevents later slots from shifting.
-      if (!isTrackedGameTitle(t)) continue;
-      var card = cardFromTitle(nodes[i]);
-      if (!card || !isLikelyExploreCard(card) || card === suggestionsCard) continue;
-      if (cards.indexOf(card) === -1) cards.push(card);
+
+    // Prefer the application's actual card roots. Each matched card receives
+    // a stable key once, so later title edits cannot move it into another slot.
+    var cardRoots = document.querySelectorAll('.neo-explore-card');
+    for (var c = 0; c < cardRoots.length; c++) {
+      var root = cardRoots[c];
+      if (!isLikelyExploreCard(root) || root === suggestionsCard) continue;
+      var key = getCardGameKey(root);
+      if (!key || key === 'suggestions') continue;
+      if (cards.indexOf(root) === -1) cards.push(root);
     }
+
+    // Fallback for a card whose root class has not been applied yet.
+    var titleNodes = document.querySelectorAll('p,h1,h2,h3,h4,span,div');
+    for (var i = 0; i < titleNodes.length; i++) {
+      var discoveredKey = getGameKeyFromTitle(leaf(titleNodes[i]));
+      if (!discoveredKey || discoveredKey === 'suggestions') continue;
+      var card = cardFromTitle(titleNodes[i]);
+      if (!card || !isLikelyExploreCard(card) || card === suggestionsCard) continue;
+      if (!card.getAttribute('data-neo-game-key')) {
+        card.setAttribute('data-neo-game-key', discoveredKey);
+      }
+      if (getCardGameKey(card) === discoveredKey && cards.indexOf(card) === -1) cards.push(card);
+    }
+
+    // Sorting is only for visual placement (Suggestions first); it is never
+    // used to decide which game a card opens.
     cards.sort(function (a, b) {
       var ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
       if (Math.abs(ar.top - br.top) > 8) return ar.top - br.top;
       return ar.left - br.left;
     });
     for (var j = 0; j < cards.length; j++) {
-      cards[j].setAttribute('data-neo-explore-card', String(j + 1));
+      cards[j].setAttribute('data-neo-explore-card', getCardGameKey(cards[j]));
     }
     return cards;
   }
-  function getCardTitle(card, index) {
-    var wanted = index === 0 ? FIRST_TITLE : index === 1 ? SECOND_TITLE : null;
+
+  function getCardTitle(card, gameKey) {
+    if (!card) return null;
+    var markedTitle = card.querySelector('.neo-explore-card-title');
+    if (markedTitle) return markedTitle;
+
     var nodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
     for (var i = 0; i < nodes.length; i++) {
-      var t = leaf(nodes[i]);
-      if (index === 0 && (t === 'Placeholder 1' || t === FIRST_TITLE)) return nodes[i];
-      if (index === 1 && (t === 'Placeholder 2' || t === SECOND_TITLE)) return nodes[i];
-      if (index === 2 && (t === 'Placeholder 3' || t === THIRD_TITLE)) return nodes[i];
-      if (index === 3 && (t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || t === 'Placeholder 004')) return nodes[i];
-      if (index === 4 && (t === 'Placeholder 005' || t === FIFTH_TITLE)) return nodes[i];
-      if (index === 5 && (t === 'Placeholder 006' || t === SIXTH_TITLE)) return nodes[i];
-      if (index === 6 && (t === 'Placeholder 008' || t === 'Fnf Bloodbath' || t === SEVENTH_TITLE || t === 'Placeholder 007')) return nodes[i];
-      if (index === 7 && (t === 'Placeholder 009' || t === CUPHEAD_TITLE ||
-          /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(t))) return nodes[i];
-      if (wanted && t === wanted) return nodes[i];
+      if (getGameKeyFromTitle(leaf(nodes[i])) === gameKey) return nodes[i];
     }
     return null;
   }
+
+
   function repairFavoriteButtons(card) {
     // Favorites are rendered and managed by the React Explore component.
     // Do not replace, hide, or proxy the native button.
@@ -294,8 +339,8 @@
     repairFavoriteButtons(card);
   }
 
-  function simplifyCard(card, index) {
-    var title = getCardTitle(card, index), preview = card.querySelector('.aspect-video');
+  function simplifyCard(card, gameKey) {
+    var title = getCardTitle(card, gameKey), preview = card.querySelector('.aspect-video');
     if (!title || !preview) return;
     card.style.overflow = 'hidden';
     card.style.height = 'auto';
@@ -309,7 +354,7 @@
     preview.style.minHeight = '0';
     preview.style.aspectRatio = '16 / 9';
     preview.style.flex = '0 0 auto';
-    if (index === 0) {
+    if (gameKey === 'impostor') {
       title.textContent = FIRST_TITLE;
       var image = preview.querySelector('.neo-simple-game-image');
       if (!image) { image = document.createElement('img'); image.className = 'neo-simple-game-image'; preview.appendChild(image); }
@@ -319,7 +364,7 @@
       var svgs = preview.querySelectorAll('svg');
       for (var s = 0; s < svgs.length; s++) svgs[s].style.display = 'none';
     }
-    if (index === 1) {
+    if (gameKey === 'sonic') {
       card.setAttribute('data-neo-sonic-exe-card', 'true');
       title.textContent = SECOND_TITLE;
       var image2 = preview.querySelector('.neo-sonic-exe-card-image');
@@ -330,7 +375,7 @@
       var svgs2 = preview.querySelectorAll('svg');
       for (var s2 = 0; s2 < svgs2.length; s2++) svgs2[s2].style.display = 'none';
     }
-    if (index === 6 && card !== findSuggestionsCard()) {
+    if (gameKey === 'bloodbath') {
       // Convert the repository's existing Placeholder 008 card in place.
       title.textContent = 'Fnf Bloodbath';
       preview.style.background = '#000';
@@ -369,7 +414,7 @@
         }
       }
     }
-    if (index === 7 && card !== findSuggestionsCard()) {
+    if (gameKey === 'cuphead') {
       // Convert Placeholder 009 to the Cuphead card without changing the
       // underlying Explore data or the other numbered slots.
       title.textContent = CUPHEAD_TITLE;
@@ -409,7 +454,7 @@
         }
       }
     }
-    if (card === findSuggestionsCard()) {
+    if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
       preview.style.background = '#000';
@@ -455,7 +500,7 @@
         suggestionsChildren[sci].style.visibility = 'hidden';
       }
     }
-    if (index === 5) {
+    if (gameKey === 'tricky-clowned-out') {
       // Card 006 uses the current Explore card treatment.
       title.textContent = SIXTH_TITLE;
       preview.style.background = '#000';
@@ -484,7 +529,7 @@
         clownedChild.style.visibility = 'hidden';
       }
     }
-    if (index === 4) {
+    if (gameKey === 'tricky') {
       // Card 005 uses the supplied Vs Tricky artwork as its thumbnail.
       title.textContent = FIFTH_TITLE;
       preview.style.background = '#000';
@@ -513,7 +558,7 @@
         trickyChild.style.visibility = 'hidden';
       }
     }
-    if (index === 3) {
+    if (gameKey === 'vs-impostor') {
       // Card 004 uses the supplied Vs Impostor artwork as its thumbnail.
       title.textContent = FOURTH_TITLE;
       preview.style.background = '#000';
@@ -540,7 +585,7 @@
         child.style.visibility = 'hidden';
       }
     }
-    if (index === 2) {
+    if (gameKey === 'hank') {
       title.textContent = THIRD_TITLE;
       var hankImage = preview.querySelector('.neo-hank-card-image');
       if (!hankImage) {
@@ -588,6 +633,28 @@
     }
     repairFavoriteButtons(card);
   }
+  function bindGameCardClick(card, gameKey) {
+    if (!card || !gameKey) return;
+    if (card.__neoBoundGameKey === gameKey && card.__neoGameClickHandler) return;
+
+    if (card.__neoGameClickHandler) {
+      try { card.removeEventListener('click', card.__neoGameClickHandler, true); } catch (_) {}
+    }
+
+    var handler = function (event) {
+      if (event.target && event.target.closest &&
+          event.target.closest('button[aria-label*="favorite" i]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setSelectedGame(gameKey);
+      scheduleViewerActivation();
+    };
+
+    card.__neoBoundGameKey = gameKey;
+    card.__neoGameClickHandler = handler;
+    card.addEventListener('click', handler, true);
+  }
+
   function setSelectedGame(value) {
     var previousValue = window.__neoSelectedGame || '';
     try {
@@ -637,98 +704,34 @@
       setSelectedGame('');
     }
     // Once a game viewer is active, leave the React card tree alone.
-    // The viewer can remain mounted under the clicked card while it is open.
     if (getSelectedGame()) return;
 
-    // Apply one shared current template to every Explore card. Keep this
-    // independent from game mapping so ordinary cards retain their own data.
     var everyExploreCard = document.querySelectorAll('.neo-explore-card');
     for (var ec = 0; ec < everyExploreCard.length; ec++) {
       applyNewExploreCardTemplate(everyExploreCard[ec]);
     }
 
-    var cards = findCards();
     var suggestionsCard = findSuggestionsCard();
     if (suggestionsCard) {
-      simplifyCard(suggestionsCard, 6);
-      if (!suggestionsCard.__neoSuggestionsClickBound) {
-        suggestionsCard.__neoSuggestionsClickBound = true;
-        suggestionsCard.addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('suggestions');
-          scheduleViewerActivation();
-        }, true);
-      }
+      suggestionsCard.setAttribute('data-neo-game-key', 'suggestions');
+      suggestionsCard.setAttribute('data-neo-suggestions-card', 'true');
+      simplifyCard(suggestionsCard, 'suggestions');
+      bindGameCardClick(suggestionsCard, 'suggestions');
     }
+
+    var cards = findCards();
     pinSuggestionsFirst(cards);
+
+    // Card behavior comes exclusively from its stored identity key. DOM order,
+    // card title changes, and grid reflows no longer affect viewer selection.
     for (var i = 0; i < cards.length; i++) {
-      simplifyCard(cards[i], i);
-      if (i === 0 && !cards[i].__neoImpostorClickBound) {
-        cards[i].__neoImpostorClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('impostor');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 1 && !cards[i].__neoSonicClickBound) {
-        cards[i].__neoSonicClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('sonic');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 2 && !cards[i].__neoHankClickBound) {
-        cards[i].__neoHankClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('hank');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 3 && !cards[i].__neoImpostorV4ClickBound) {
-        cards[i].__neoImpostorV4ClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('vs-impostor');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 4 && !cards[i].__neoTrickyClickBound) {
-        cards[i].__neoTrickyClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('tricky');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 5 && !cards[i].__neoClownedOutClickBound) {
-        cards[i].__neoClownedOutClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('tricky-clowned-out');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 6 && !cards[i].__neoBloodbathClickBound) {
-        cards[i].__neoBloodbathClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('bloodbath');
-          scheduleViewerActivation();
-        }, true);
-      }
-      if (i === 7 && !cards[i].__neoCupheadClickBound) {
-        cards[i].__neoCupheadClickBound = true;
-        cards[i].addEventListener('click', function (event) {
-          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
-          setSelectedGame('cuphead');
-          scheduleViewerActivation();
-        }, true);
-      }
+      var gameKey = getCardGameKey(cards[i]);
+      if (!gameKey || gameKey === 'suggestions') continue;
+      simplifyCard(cards[i], gameKey);
+      bindGameCardClick(cards[i], gameKey);
     }
   }
+
   function findViewerRoot() {
     var nodes = document.querySelectorAll('div');
     for (var i = 0; i < nodes.length; i++) {
