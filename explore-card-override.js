@@ -159,7 +159,7 @@
       title === 'Placeholder 1' || title === 'Placeholder 2' || title === 'Placeholder 3' ||
       title === 'Placeholder 004' || title === FIFTH_TITLE || title === 'Placeholder 005' ||
       title === SIXTH_TITLE || title === 'Placeholder 006' || title === 'Placeholder 008' ||
-      title === 'Placeholder 009' || title === CUPHEAD_TITLE ||
+      title === 'Fnf Bloodbath' || title === 'Placeholder 009' || title === CUPHEAD_TITLE ||
       /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(title);
   }
 
@@ -168,8 +168,8 @@
     var suggestionsCard = findSuggestionsCard();
     for (var i = 0; i < nodes.length; i++) {
       var t = leaf(nodes[i]);
-      // Scan the six configured game slots plus the specifically assigned Bloodbath slot.
-      // Leave every other generic numbered placeholder untouched.
+      // Scan the configured game slots, including Bloodbath after its title is changed.
+      // Keeping the renamed Bloodbath card tracked prevents later slots from shifting.
       if (!isTrackedGameTitle(t)) continue;
       var card = cardFromTitle(nodes[i]);
       if (!card || !isLikelyExploreCard(card) || card === suggestionsCard) continue;
@@ -196,7 +196,7 @@
       if (index === 3 && (t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || t === 'Placeholder 004')) return nodes[i];
       if (index === 4 && (t === 'Placeholder 005' || t === FIFTH_TITLE)) return nodes[i];
       if (index === 5 && (t === 'Placeholder 006' || t === SIXTH_TITLE)) return nodes[i];
-      if (index === 6 && (t === 'Placeholder 008' || t === SEVENTH_TITLE || t === 'Placeholder 007')) return nodes[i];
+      if (index === 6 && (t === 'Placeholder 008' || t === 'Fnf Bloodbath' || t === SEVENTH_TITLE || t === 'Placeholder 007')) return nodes[i];
       if (index === 7 && (t === 'Placeholder 009' || t === CUPHEAD_TITLE ||
           /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(t))) return nodes[i];
       if (wanted && t === wanted) return nodes[i];
