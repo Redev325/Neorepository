@@ -13,7 +13,8 @@
   var SUGGESTIONS_TITLE = 'Suggestions';
   var SUGGESTIONS_IMAGE = '/assets/suggestions.png';
   var CUPHEAD_TITLE = 'Cuphead';
-  var CUPHEAD_IMAGE = '/assets/cupheadthumbnail.png';
+  var CUPHEAD_THUMBNAIL = '/assets/cupheadbanner.png';
+  var CUPHEAD_ICON = '/assets/cupheadicon.png';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -383,8 +384,8 @@
         cupheadThumbnail.className = 'neo-cuphead-card-image';
         preview.appendChild(cupheadThumbnail);
       }
-      if (cupheadThumbnail.getAttribute('src') !== CUPHEAD_IMAGE) {
-        cupheadThumbnail.src = CUPHEAD_IMAGE;
+      if (cupheadThumbnail.getAttribute('src') !== CUPHEAD_THUMBNAIL) {
+        cupheadThumbnail.src = CUPHEAD_THUMBNAIL;
       }
       cupheadThumbnail.alt = CUPHEAD_TITLE;
       cupheadThumbnail.loading = 'lazy';
@@ -784,7 +785,7 @@
       selectedGame === 'tricky-clowned-out' ? '/assets/TrickyCOLogo.webp?v=1' :
       selectedGame === 'bloodbath' ? '/assets/bloodbathlogofnf.png' :
       selectedGame === 'suggestions' ? SUGGESTIONS_IMAGE :
-      selectedGame === 'cuphead' ? CUPHEAD_IMAGE :
+      selectedGame === 'cuphead' ? CUPHEAD_ICON :
       '';
 
     left.style.display = 'flex';
