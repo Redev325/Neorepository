@@ -20,7 +20,7 @@
   var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
   var VS_REWRITE_TITLE = 'Vs. Rewrite';
   var VS_REWRITE_THUMBNAIL = '/assets/VsRewriteRound2Banner.webp';
-  var VS_REWRITE_ICON = '/assets/VsRewriteTitleScreenFull.png';
+  var VS_REWRITE_ICON = '/assets/VsRewritelogo.png';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -547,7 +547,7 @@
       var rewriteTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
       for (var rwt = 0; rwt < rewriteTextNodes.length; rwt++) {
         var rewriteText = exactText(rewriteTextNodes[rwt]);
-        if (/^Placeholder\\s*011(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(rewriteText)) {
+        if (/^Placeholder\s*011(?:\s*[—–-]\s*featured\s+game)?$/i.test(rewriteText)) {
           rewriteTextNodes[rwt].textContent = VS_REWRITE_TITLE;
         }
       }
