@@ -12,6 +12,8 @@
   var SEVENTH_TITLE = 'Suggestions?';
   var SUGGESTIONS_TITLE = 'Suggestions';
   var SUGGESTIONS_IMAGE = '/assets/suggestions.png';
+  var CUPHEAD_TITLE = 'Cuphead';
+  var CUPHEAD_IMAGE = '/assets/cupheadthumbnail.png';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -155,7 +157,8 @@
       title === FOURTH_TITLE || title === 'Neo Game 004' || title === 'Neo Game 4' ||
       title === 'Placeholder 1' || title === 'Placeholder 2' || title === 'Placeholder 3' ||
       title === 'Placeholder 004' || title === FIFTH_TITLE || title === 'Placeholder 005' ||
-      title === SIXTH_TITLE || title === 'Placeholder 006' || title === 'Placeholder 008';
+      title === SIXTH_TITLE || title === 'Placeholder 006' || title === 'Placeholder 008' ||
+      title === 'Placeholder 009' || title === CUPHEAD_TITLE;
   }
 
   function findCards() {
@@ -192,6 +195,7 @@
       if (index === 4 && (t === 'Placeholder 005' || t === FIFTH_TITLE)) return nodes[i];
       if (index === 5 && (t === 'Placeholder 006' || t === SIXTH_TITLE)) return nodes[i];
       if (index === 6 && (t === 'Placeholder 008' || t === SEVENTH_TITLE || t === 'Placeholder 007')) return nodes[i];
+      if (index === 7 && (t === 'Placeholder 009' || t === CUPHEAD_TITLE)) return nodes[i];
       if (wanted && t === wanted) return nodes[i];
     }
     return null;
@@ -359,6 +363,46 @@
         var bloodbathText = exactText(bloodbathTextNodes[bbt]);
         if (/^Placeholder\s*008\s*[—–-]\s*featured\s+game$/i.test(bloodbathText)) {
           bloodbathTextNodes[bbt].textContent = 'Fnf Bloodbath';
+        }
+      }
+    }
+    if (index === 7 && card !== findSuggestionsCard()) {
+      // Convert Placeholder 009 to the Cuphead card without changing the
+      // underlying Explore data or the other numbered slots.
+      title.textContent = CUPHEAD_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+
+      var cupheadThumbnail = preview.querySelector('.neo-cuphead-card-image');
+      if (!cupheadThumbnail) {
+        cupheadThumbnail = document.createElement('img');
+        cupheadThumbnail.className = 'neo-cuphead-card-image';
+        preview.appendChild(cupheadThumbnail);
+      }
+      if (cupheadThumbnail.getAttribute('src') !== CUPHEAD_IMAGE) {
+        cupheadThumbnail.src = CUPHEAD_IMAGE;
+      }
+      cupheadThumbnail.alt = CUPHEAD_TITLE;
+      cupheadThumbnail.loading = 'lazy';
+      cupheadThumbnail.decoding = 'async';
+      cupheadThumbnail.draggable = false;
+      cupheadThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+      var cupheadChildren = Array.prototype.slice.call(preview.children);
+      for (var ch = 0; ch < cupheadChildren.length; ch++) {
+        var cupheadChild = cupheadChildren[ch];
+        if (cupheadChild === cupheadThumbnail || cupheadChild.tagName === 'BUTTON') continue;
+        cupheadChild.style.display = 'none';
+        cupheadChild.style.visibility = 'hidden';
+      }
+
+      var cupheadTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var ct = 0; ct < cupheadTextNodes.length; ct++) {
+        var cupheadText = exactText(cupheadTextNodes[ct]);
+        if (/^Placeholder\\s*009\\s*[—–-]\\s*featured\\s+game$/i.test(cupheadText)) {
+          cupheadTextNodes[ct].textContent = CUPHEAD_TITLE;
         }
       }
     }
@@ -568,10 +612,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -672,6 +716,14 @@
           scheduleViewerActivation();
         }, true);
       }
+      if (i === 7 && !cards[i].__neoCupheadClickBound) {
+        cards[i].__neoCupheadClickBound = true;
+        cards[i].addEventListener('click', function (event) {
+          if (event.target && event.target.closest && event.target.closest('button[aria-label*="favorite" i]')) return;
+          setSelectedGame('cuphead');
+          scheduleViewerActivation();
+        }, true);
+      }
     }
   }
   function findViewerRoot() {
@@ -708,7 +760,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE) {
           title = candidate;
           break;
         }
@@ -730,6 +782,7 @@
       selectedGame === 'tricky-clowned-out' ? '/assets/TrickyCOLogo.webp?v=1' :
       selectedGame === 'bloodbath' ? '/assets/bloodbathlogofnf.png' :
       selectedGame === 'suggestions' ? SUGGESTIONS_IMAGE :
+      selectedGame === 'cuphead' ? CUPHEAD_IMAGE :
       '';
 
     left.style.display = 'flex';
@@ -798,6 +851,7 @@
       selectedGame === 'tricky-clowned-out' ? SIXTH_TITLE :
       selectedGame === 'bloodbath' ? 'FNF:BLOODBATH' :
       selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
+      selectedGame === 'cuphead' ? CUPHEAD_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1739,6 +1793,36 @@
     }
   }
 
+  function embedCuphead(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'cuphead') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+
+    var iframe = stage.querySelector('#neo-cuphead-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-cuphead-game';
+      iframe.src = '/game/Cuphead.html';
+      iframe.title = CUPHEAD_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    }
+  }
+
   function embedSuggestionsForm(root, stage) {
     if (!root || !stage || getSelectedGame() !== 'suggestions') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
@@ -1774,7 +1858,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -1852,7 +1936,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -1862,6 +1946,7 @@
           selectedGame === 'tricky-clowned-out' ? SIXTH_TITLE :
           selectedGame === 'bloodbath' ? 'FNF:BLOODBATH' :
           selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
+          selectedGame === 'cuphead' ? CUPHEAD_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -1911,6 +1996,7 @@
     if (selectedGame === 'tricky') embedTricky(root, parts.stage);
     if (selectedGame === 'suggestions') embedSuggestionsForm(root, parts.stage);
     if (selectedGame === 'bloodbath') setupBloodbathSelection(parts.stage);
+    if (selectedGame === 'cuphead') embedCuphead(root, parts.stage);
   }
 
   function scheduleViewerActivation() {
