@@ -633,7 +633,7 @@
       var wednesdayTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
       for (var wedt = 0; wedt < wednesdayTextNodes.length; wedt++) {
         var wednesdayText = exactText(wednesdayTextNodes[wedt]);
-        if (/^Placeholder\\s*013(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(wednesdayText)) {
+        if (/^Placeholder\s*013(?:\s*[—–-]\s*featured\s+game)?$/i.test(wednesdayText)) {
           wednesdayTextNodes[wedt].textContent = WEDNESDAY_TITLE;
         }
       }
