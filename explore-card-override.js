@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV19) return;
-  window.__neoSimpleGameUIV19 = true;
+  if (window.__neoSimpleGameUIV20) return;
+  window.__neoSimpleGameUIV20 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -18,6 +18,9 @@
   var MINECRAFT_PE_TITLE = 'Minecraft PE';
   var MINECRAFT_PE_THUMBNAIL = '/assets/MCPE%20thumbnail.jpeg';
   var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
+  var VS_REWRITE_TITLE = 'Vs. Rewrite';
+  var VS_REWRITE_THUMBNAIL = '/assets/VsRewriteRound2Banner.webp';
+  var VS_REWRITE_ICON = '/assets/VsRewriteTitleScreenFull.png';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -79,6 +82,7 @@
     if (base === 'placeholder 008' || base === 'fnf bloodbath') return 'bloodbath';
     if (base === 'placeholder 009' || base === CUPHEAD_TITLE.toLowerCase()) return 'cuphead';
     if (base === 'placeholder 010' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pocket edition') return 'minecraft-pe';
+    if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
@@ -510,6 +514,44 @@
         }
       }
     }
+    if (gameKey === 'vs-rewrite') {
+      title.textContent = VS_REWRITE_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+
+      var rewriteThumbnail = preview.querySelector('.neo-vs-rewrite-card-image');
+      if (!rewriteThumbnail) {
+        rewriteThumbnail = document.createElement('img');
+        rewriteThumbnail.className = 'neo-vs-rewrite-card-image';
+        preview.appendChild(rewriteThumbnail);
+      }
+      if (rewriteThumbnail.getAttribute('src') !== VS_REWRITE_THUMBNAIL) {
+        rewriteThumbnail.src = VS_REWRITE_THUMBNAIL;
+      }
+      rewriteThumbnail.alt = VS_REWRITE_TITLE;
+      rewriteThumbnail.loading = 'lazy';
+      rewriteThumbnail.decoding = 'async';
+      rewriteThumbnail.draggable = false;
+      rewriteThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+      var rewriteChildren = Array.prototype.slice.call(preview.children);
+      for (var rw = 0; rw < rewriteChildren.length; rw++) {
+        var rewriteChild = rewriteChildren[rw];
+        if (rewriteChild === rewriteThumbnail || rewriteChild.tagName === 'BUTTON') continue;
+        rewriteChild.style.display = 'none';
+        rewriteChild.style.visibility = 'hidden';
+      }
+
+      var rewriteTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var rwt = 0; rwt < rewriteTextNodes.length; rwt++) {
+        var rewriteText = exactText(rewriteTextNodes[rwt]);
+        if (/^Placeholder\\s*011(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(rewriteText)) {
+          rewriteTextNodes[rwt].textContent = VS_REWRITE_TITLE;
+        }
+      }
+    }
     if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
@@ -740,10 +782,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -824,7 +866,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE) {
           title = candidate;
           break;
         }
@@ -848,6 +890,7 @@
       selectedGame === 'suggestions' ? SUGGESTIONS_IMAGE :
       selectedGame === 'cuphead' ? CUPHEAD_ICON :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_ICON :
+      selectedGame === 'vs-rewrite' ? VS_REWRITE_ICON :
       '';
 
     left.style.display = 'flex';
@@ -918,6 +961,7 @@
       selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
       selectedGame === 'cuphead' ? CUPHEAD_TITLE :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
+      selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1919,6 +1963,36 @@
     }
   }
 
+  function embedVsRewrite(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'vs-rewrite') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+
+    var iframe = stage.querySelector('#neo-vs-rewrite-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-vs-rewrite-game';
+      iframe.src = '/game/VS%20Rewrite_%20ROUND%202.html';
+      iframe.title = VS_REWRITE_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    }
+  }
+
   function embedSuggestionsForm(root, stage) {
     if (!root || !stage || getSelectedGame() !== 'suggestions') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
@@ -1954,7 +2028,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -2032,7 +2106,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2044,6 +2118,7 @@
           selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
           selectedGame === 'cuphead' ? CUPHEAD_TITLE :
           selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
+          selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -2095,6 +2170,7 @@
     if (selectedGame === 'bloodbath') setupBloodbathSelection(parts.stage);
     if (selectedGame === 'cuphead') embedCuphead(root, parts.stage);
     if (selectedGame === 'minecraft-pe') embedMinecraftPE(root, parts.stage);
+    if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
   }
 
   function scheduleViewerActivation() {
