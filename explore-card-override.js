@@ -158,7 +158,8 @@
       title === 'Placeholder 1' || title === 'Placeholder 2' || title === 'Placeholder 3' ||
       title === 'Placeholder 004' || title === FIFTH_TITLE || title === 'Placeholder 005' ||
       title === SIXTH_TITLE || title === 'Placeholder 006' || title === 'Placeholder 008' ||
-      title === 'Placeholder 009' || title === CUPHEAD_TITLE;
+      title === 'Placeholder 009' || title === CUPHEAD_TITLE ||
+      /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(title);
   }
 
   function findCards() {
@@ -195,7 +196,8 @@
       if (index === 4 && (t === 'Placeholder 005' || t === FIFTH_TITLE)) return nodes[i];
       if (index === 5 && (t === 'Placeholder 006' || t === SIXTH_TITLE)) return nodes[i];
       if (index === 6 && (t === 'Placeholder 008' || t === SEVENTH_TITLE || t === 'Placeholder 007')) return nodes[i];
-      if (index === 7 && (t === 'Placeholder 009' || t === CUPHEAD_TITLE)) return nodes[i];
+      if (index === 7 && (t === 'Placeholder 009' || t === CUPHEAD_TITLE ||
+          /^Placeholder\s*009\s*[—–-]\s*featured\s+game$/i.test(t))) return nodes[i];
       if (wanted && t === wanted) return nodes[i];
     }
     return null;
@@ -401,7 +403,7 @@
       var cupheadTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
       for (var ct = 0; ct < cupheadTextNodes.length; ct++) {
         var cupheadText = exactText(cupheadTextNodes[ct]);
-        if (/^Placeholder\\s*009\\s*[—–-]\\s*featured\\s+game$/i.test(cupheadText)) {
+        if (/^Placeholder\s*009(?:\s*[—–-]\s*featured\s+game)?$/i.test(cupheadText)) {
           cupheadTextNodes[ct].textContent = CUPHEAD_TITLE;
         }
       }
