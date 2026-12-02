@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV26) return;
-  window.__neoSimpleGameUIV26 = true;
+  if (window.__neoSimpleGameUIV27) return;
+  window.__neoSimpleGameUIV27 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -1136,12 +1136,18 @@
     // even when one build is currently open in the viewer.
     if (selectedGame === 'sonic') {
       return {
-        choices: [
-          {url: SONIC_OLD_BUILD_URL, label: 'Old build version 2.0'},
-          {url: SONIC_RESTORED_BUILD_URL, label: 'Restored build latest 4.0.3.00'}
-        ],
-        filename: 'Sonic EXE Websites.html',
-        title: 'Sonic.EXE'
+        downloads: [
+          {
+            url: SONIC_OLD_BUILD_URL,
+            filename: 'Sonic EXE - Old Build 2.0.html',
+            title: 'Sonic.EXE Old Build 2.0'
+          },
+          {
+            url: SONIC_RESTORED_BUILD_URL,
+            filename: 'Sonic EXE - Restored Build 4.0.3.00.html',
+            title: 'Sonic.EXE Restored Build 4.0.3.00'
+          }
+        ]
       };
     }
 
@@ -1172,14 +1178,26 @@
     }
 
     if (frameChoices.length > 1) {
-      var multiTitle = (titleElement && exactText(titleElement)) || 'Neo game';
-      var multiFilename = String(multiTitle).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!multiFilename) multiFilename = 'Neo game';
-      return {
-        choices: frameChoices,
-        filename: multiFilename + ' Websites.html',
-        title: multiTitle
-      };
+      var multiDownloads = [];
+      var usedNames = Object.create(null);
+      for (var md = 0; md < frameChoices.length; md++) {
+        var frameChoice = frameChoices[md];
+        var multiName = String(frameChoice.label || ('Game website ' + (md + 1)))
+          .replace(/[\\/:*?"<>|]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!multiName) multiName = 'Game website ' + (md + 1);
+        var nameKey = multiName.toLowerCase();
+        usedNames[nameKey] = (usedNames[nameKey] || 0) + 1;
+        if (usedNames[nameKey] > 1) multiName += ' (' + usedNames[nameKey] + ')';
+        if (!/\.html?$/i.test(multiName)) multiName += '.html';
+        multiDownloads.push({
+          url: frameChoice.url,
+          filename: multiName,
+          title: frameChoice.label || multiName
+        });
+      }
+      return {downloads: multiDownloads};
     }
 
     if (frameChoices.length === 1) {
@@ -1250,6 +1268,35 @@
     }, 15000);
   }
 
+  function downloadOneViewerHtml(info) {
+    if (!info || !info.url) return false;
+
+    var resolved;
+    try { resolved = new URL(info.url, document.baseURI); }
+    catch (_) { return false; }
+
+    if (resolved.origin === location.origin) {
+      // Same-origin game pages are the original served HTML files. Download
+      // those files separately so their base URLs and relative paths survive.
+      var direct = document.createElement('a');
+      direct.href = resolved.href;
+      direct.download = info.filename || 'Neo game.html';
+      direct.style.display = 'none';
+      (document.body || document.documentElement).appendChild(direct);
+      direct.click();
+      direct.remove();
+      return true;
+    }
+
+    // Cross-origin websites cannot generally be read by Neo due to browser
+    // origin isolation, so download one standalone launcher per website.
+    triggerHtmlDownload(
+      info.filename || 'Neo game.html',
+      createHostedGameLauncher(info.title || 'Neo game', resolved.href)
+    );
+    return true;
+  }
+
   function downloadViewerHtml(selectedGame, stage, titleElement) {
     var info = getViewerDownloadInfo(selectedGame, stage, titleElement);
     if (!info) {
@@ -1257,34 +1304,23 @@
       return;
     }
 
-    if (info.choices) {
-      triggerHtmlDownload(info.filename, createChoiceLauncher(info.title, info.choices));
+    // Multi-site games download each website as its own separate HTML file.
+    // Clicking this control is one user gesture; trigger every file directly
+    // so the browser can apply its normal multiple-download permission.
+    if (info.downloads && info.downloads.length) {
+      var downloadedCount = 0;
+      for (var i = 0; i < info.downloads.length; i++) {
+        if (downloadOneViewerHtml(info.downloads[i])) downloadedCount++;
+      }
+      if (!downloadedCount) {
+        try { window.alert('Could not prepare the game HTML downloads.'); } catch (_) {}
+      }
       return;
     }
 
-    var resolved;
-    try { resolved = new URL(info.url, document.baseURI); }
-    catch (_) {
+    if (!downloadOneViewerHtml(info)) {
       try { window.alert('Could not locate this game HTML page.'); } catch (_) {}
-      return;
     }
-
-    if (resolved.origin === location.origin) {
-      // Same-origin game files are already HTML pages served by Neo. Download
-      // the actual file instead of a wrapper so its original CDN base remains.
-      var direct = document.createElement('a');
-      direct.href = resolved.href;
-      direct.download = info.filename;
-      direct.style.display = 'none';
-      (document.body || document.documentElement).appendChild(direct);
-      direct.click();
-      direct.remove();
-      return;
-    }
-
-    // Cross-origin hosts generally block reading their source with CORS.
-    // Save a small HTML launcher that embeds the exact served game URL.
-    triggerHtmlDownload(info.filename, createHostedGameLauncher(info.title, resolved.href));
   }
 
   function updateViewerControls(parts, root) {
