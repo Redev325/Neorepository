@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV22) return;
-  window.__neoSimpleGameUIV22 = true;
+  if (window.__neoSimpleGameUIV23) return;
+  window.__neoSimpleGameUIV23 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -951,7 +951,7 @@
         var t = exactText(candidate);
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
-            t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
+            t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
             t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE) {
           title = candidate;
           break;
@@ -972,7 +972,7 @@
       selectedGame === 'vs-impostor' ? IMPOSTOR_ICON_URL :
       selectedGame === 'tricky' ? TRICKY_ICON_URL :
       selectedGame === 'tricky-clowned-out' ? '/assets/TrickyCOLogo.webp?v=1' :
-      selectedGame === 'bloodbath' ? '/assets/bloodbathlogofnf.png' :
+      selectedGame === 'bloodbath' ? '/assets/bloodbathlogofnf.png?v=2' :
       selectedGame === 'suggestions' ? SUGGESTIONS_IMAGE :
       selectedGame === 'cuphead' ? CUPHEAD_ICON :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_ICON :
