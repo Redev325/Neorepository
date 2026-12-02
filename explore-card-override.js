@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV25) return;
-  window.__neoSimpleGameUIV25 = true;
+  if (window.__neoSimpleGameUIV26) return;
+  window.__neoSimpleGameUIV26 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -1132,43 +1132,66 @@
       }
     };
 
-    // Prefer the live iframe URL. This captures the actual selected Sonic build,
-    // the launched Bloodbath page, and generic Explore games loaded by React.
-    if (stage) {
-      var frames = stage.querySelectorAll('iframe[src]');
-      for (var i = frames.length - 1; i >= 0; i--) {
-        var frame = frames[i];
-        var rawSrc = frame.getAttribute('src') || '';
-        if (!rawSrc || rawSrc === 'about:blank' || rawSrc.indexOf('javascript:') === 0) continue;
-        var isDisplayed = frame.style.display !== 'none' && frame.style.visibility !== 'hidden';
-        if (!isDisplayed) continue;
-        var frameTitle = frame.getAttribute('title') || (titleElement && exactText(titleElement)) || 'Neo game';
-        var suffix = selectedGame === 'sonic'
-          ? (frame.id === 'neo-sonic-old-build' ? 'Sonic EXE Old Build' : 'Sonic EXE Restored Build')
-          : frameTitle;
-        var safeName = String(suffix || 'Neo game').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!safeName) safeName = 'Neo game';
-        if (!/\.html?$/i.test(safeName)) safeName += '.html';
-        return {url: rawSrc, filename: safeName, title: frameTitle};
-      }
-    }
-
+    // Sonic.EXE contains two separately hosted builds. Always include both,
+    // even when one build is currently open in the viewer.
     if (selectedGame === 'sonic') {
       return {
         choices: [
           {url: SONIC_OLD_BUILD_URL, label: 'Old build version 2.0'},
           {url: SONIC_RESTORED_BUILD_URL, label: 'Restored build latest 4.0.3.00'}
         ],
-        filename: 'Sonic EXE Builds.html',
+        filename: 'Sonic EXE Websites.html',
         title: 'Sonic.EXE'
       };
+    }
+
+    // Collect every distinct web address exposed by this game's viewer, not
+    // just the first iframe. This supports future games with several sites or
+    // build variants inside the same viewer.
+    var frameChoices = [];
+    var seenFrameUrls = Object.create(null);
+    if (stage) {
+      var frames = stage.querySelectorAll('iframe[src]');
+      for (var i = 0; i < frames.length; i++) {
+        var frame = frames[i];
+        var rawSrc = frame.getAttribute('src') || '';
+        if (!rawSrc || rawSrc === 'about:blank' || /^(javascript|data|blob):/i.test(rawSrc)) continue;
+
+        var resolvedSrc;
+        try { resolvedSrc = new URL(rawSrc, document.baseURI).href; } catch (_) { continue; }
+        if (!/^https?:/i.test(resolvedSrc) || seenFrameUrls[resolvedSrc]) continue;
+        seenFrameUrls[resolvedSrc] = true;
+
+        var frameTitle = frame.getAttribute('title') ||
+          (titleElement && exactText(titleElement)) ||
+          ('Game website ' + (frameChoices.length + 1));
+        var frameName = String(frameTitle).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!frameName) frameName = 'Game website ' + (frameChoices.length + 1);
+        frameChoices.push({url: resolvedSrc, label: frameName});
+      }
+    }
+
+    if (frameChoices.length > 1) {
+      var multiTitle = (titleElement && exactText(titleElement)) || 'Neo game';
+      var multiFilename = String(multiTitle).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!multiFilename) multiFilename = 'Neo game';
+      return {
+        choices: frameChoices,
+        filename: multiFilename + ' Websites.html',
+        title: multiTitle
+      };
+    }
+
+    if (frameChoices.length === 1) {
+      var singleFrame = frameChoices[0];
+      var singleName = singleFrame.label.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!/\.html?$/i.test(singleName)) singleName += '.html';
+      return {url: singleFrame.url, filename: singleName, title: singleFrame.label};
     }
 
     if (fileTargets[selectedGame]) return fileTargets[selectedGame];
     if (hostedTargets[selectedGame]) return hostedTargets[selectedGame];
 
-    // Generic React viewer support: use its current iframe, even when the
-    // game is not one of Neo's named special viewers.
     return null;
   }
 
