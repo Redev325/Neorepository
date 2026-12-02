@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV23) return;
-  window.__neoSimpleGameUIV23 = true;
+  if (window.__neoSimpleGameUIV24) return;
+  window.__neoSimpleGameUIV24 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -1058,7 +1058,7 @@
     parts.title.title = desiredTitle;
     parts.title.style.display = 'block';
     parts.title.style.minWidth = '0';
-    parts.title.style.maxWidth = 'calc(100vw - 220px)';
+    parts.title.style.maxWidth = 'calc(100vw - 270px)';
     parts.title.style.whiteSpace = 'nowrap';
     parts.title.style.overflow = 'hidden';
     parts.title.style.textOverflow = 'ellipsis';
@@ -1068,6 +1068,200 @@
     parts.title.style.transform = 'none';
     parts.title.style.margin = '0';
     parts.title.style.padding = '0';
+  }
+
+  function getViewerDownloadInfo(selectedGame, stage, titleElement) {
+    var fileTargets = {
+      'tricky': {
+        url: '/game/Friday%20Night%20Funkin%27_%20vs.%20Tricky.html',
+        filename: 'Vs Tricky.html',
+        title: 'Vs Tricky'
+      },
+      'vs-impostor': {
+        url: '/game/Friday%20Night%20Funkin%20VS%20Impostor%20v4.html',
+        filename: 'Vs Impostor V4.html',
+        title: 'Vs Impostor'
+      },
+      'cuphead': {
+        url: '/game/Cuphead.html',
+        filename: 'Cuphead.html',
+        title: 'Cuphead'
+      },
+      'minecraft-pe': {
+        url: '/game/Minecraft%20Pocket%20Edition.html',
+        filename: 'Minecraft Pocket Edition.html',
+        title: 'Minecraft PE'
+      },
+      'vs-rewrite': {
+        url: '/game/VS%20Rewrite_%20ROUND%202.html',
+        filename: 'Vs Rewrite Round 2.html',
+        title: 'Vs. Rewrite'
+      },
+      'vs-fleetway': {
+        url: VS_FLEETWAY_GAME_URL,
+        filename: 'Vs Fleetway.html',
+        title: VS_FLEETWAY_TITLE
+      },
+      'wednesdays-infidelity': {
+        url: WEDNESDAY_GAME_URL,
+        filename: "Wednesday's Infidelity.html",
+        title: WEDNESDAY_TITLE
+      }
+    };
+
+    var hostedTargets = {
+      'impostor': {
+        url: GAME_URL,
+        filename: 'VS Impostor Legacy.html',
+        title: VIEWER_TITLE
+      },
+      'hank': {
+        url: HANK_GAME_URL,
+        filename: 'Vs Accelerant Hank.html',
+        title: THIRD_TITLE
+      },
+      'bloodbath': {
+        url: 'https://southparkbloodbath.runs-at.dev/',
+        filename: 'FNF Bloodbath.html',
+        title: 'FNF:BLOODBATH'
+      },
+      'suggestions': {
+        url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Zpnr9TaTM0uIlZmCQlsT7S2ip5XeBZhAmcOwOQXPHFhUMVVPWFhXUE9ON1kwVTlSMkdYMExTRlcyRS4u',
+        filename: 'Neo Suggestions.html',
+        title: 'Suggestions'
+      }
+    };
+
+    // Prefer the live iframe URL. This captures the actual selected Sonic build,
+    // the launched Bloodbath page, and generic Explore games loaded by React.
+    if (stage) {
+      var frames = stage.querySelectorAll('iframe[src]');
+      for (var i = frames.length - 1; i >= 0; i--) {
+        var frame = frames[i];
+        var rawSrc = frame.getAttribute('src') || '';
+        if (!rawSrc || rawSrc === 'about:blank' || rawSrc.indexOf('javascript:') === 0) continue;
+        var isDisplayed = frame.style.display !== 'none' && frame.style.visibility !== 'hidden';
+        if (!isDisplayed) continue;
+        var frameTitle = frame.getAttribute('title') || (titleElement && exactText(titleElement)) || 'Neo game';
+        var suffix = selectedGame === 'sonic'
+          ? (frame.id === 'neo-sonic-old-build' ? 'Sonic EXE Old Build' : 'Sonic EXE Restored Build')
+          : frameTitle;
+        var safeName = String(suffix || 'Neo game').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!safeName) safeName = 'Neo game';
+        if (!/\.html?$/i.test(safeName)) safeName += '.html';
+        return {url: rawSrc, filename: safeName, title: frameTitle};
+      }
+    }
+
+    if (selectedGame === 'sonic') {
+      return {
+        choices: [
+          {url: SONIC_OLD_BUILD_URL, label: 'Old build version 2.0'},
+          {url: SONIC_RESTORED_BUILD_URL, label: 'Restored build latest 4.0.3.00'}
+        ],
+        filename: 'Sonic EXE Builds.html',
+        title: 'Sonic.EXE'
+      };
+    }
+
+    if (fileTargets[selectedGame]) return fileTargets[selectedGame];
+    if (hostedTargets[selectedGame]) return hostedTargets[selectedGame];
+
+    // Generic React viewer support: use its current iframe, even when the
+    // game is not one of Neo's named special viewers.
+    return null;
+  }
+
+  function escapeHtmlAttribute(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function createHostedGameLauncher(title, url) {
+    var safeTitle = escapeHtmlAttribute(title || 'Neo game');
+    var safeUrl = escapeHtmlAttribute(url);
+    return '<!doctype html>\n' +
+      '<html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">' +
+      '<title>' + safeTitle + '</title>' +
+      '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style>' +
+      '</head><body><iframe src="' + safeUrl + '" title="' + safeTitle + '" allow="autoplay; fullscreen; gamepad; keyboard-map; pointer-lock" allowfullscreen></iframe></body></html>';
+  }
+
+  function createChoiceLauncher(title, choices) {
+    var safeTitle = escapeHtmlAttribute(title || 'Neo game');
+    var buttons = '';
+    for (var i = 0; i < choices.length; i++) {
+      var choice = choices[i];
+      buttons += '<button type="button" data-game-url="' + escapeHtmlAttribute(choice.url) + '">' +
+        escapeHtmlAttribute(choice.label) + '</button>';
+    }
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + safeTitle + '</title><style>' +
+      'html,body{margin:0;width:100%;height:100%;background:#111;color:#fff;font:16px Arial,sans-serif}' +
+      'body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}' +
+      'h1{font-size:22px;text-align:center}button{padding:14px 22px;border:0;border-radius:8px;background:#e54b35;color:#fff;font-weight:700;cursor:pointer}' +
+      'iframe{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}' +
+      '</style></head><body><h1>' + safeTitle + '</h1>' + buttons +
+      '<iframe id="neo-downloaded-game" allow="autoplay; fullscreen; gamepad; keyboard-map; pointer-lock" allowfullscreen></iframe>' +
+      '<script>document.querySelectorAll("button[data-game-url]").forEach(function(b){b.addEventListener("click",function(){var f=document.getElementById("neo-downloaded-game");f.src=b.getAttribute("data-game-url");f.style.display="block";document.body.style.overflow="hidden";});});</script>' +
+      '</body></html>';
+  }
+
+  function triggerHtmlDownload(filename, html) {
+    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    var blobUrl = URL.createObjectURL(blob);
+    var anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = filename;
+    anchor.style.display = 'none';
+    (document.body || document.documentElement).appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(function () {
+      try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+    }, 15000);
+  }
+
+  function downloadViewerHtml(selectedGame, stage, titleElement) {
+    var info = getViewerDownloadInfo(selectedGame, stage, titleElement);
+    if (!info) {
+      try { window.alert('This game viewer does not expose an HTML page to download yet.'); } catch (_) {}
+      return;
+    }
+
+    if (info.choices) {
+      triggerHtmlDownload(info.filename, createChoiceLauncher(info.title, info.choices));
+      return;
+    }
+
+    var resolved;
+    try { resolved = new URL(info.url, document.baseURI); }
+    catch (_) {
+      try { window.alert('Could not locate this game HTML page.'); } catch (_) {}
+      return;
+    }
+
+    if (resolved.origin === location.origin) {
+      // Same-origin game files are already HTML pages served by Neo. Download
+      // the actual file instead of a wrapper so its original CDN base remains.
+      var direct = document.createElement('a');
+      direct.href = resolved.href;
+      direct.download = info.filename;
+      direct.style.display = 'none';
+      (document.body || document.documentElement).appendChild(direct);
+      direct.click();
+      direct.remove();
+      return;
+    }
+
+    // Cross-origin hosts generally block reading their source with CORS.
+    // Save a small HTML launcher that embeds the exact served game URL.
+    triggerHtmlDownload(info.filename, createHostedGameLauncher(info.title, resolved.href));
   }
 
   function updateViewerControls(parts, root) {
@@ -1102,10 +1296,10 @@
     controls.style.gap = '0';
     controls.style.zIndex = '2147483647';
     controls.style.height = '44px';
-    controls.style.width = '88px';
+    controls.style.width = '132px';
     controls.style.padding = '0';
     controls.style.margin = '0';
-    controls.style.minWidth = '88px';
+    controls.style.minWidth = '132px';
     controls.style.pointerEvents = 'auto';
     controls.style.overflow = 'visible';
 
@@ -1121,6 +1315,8 @@
 
       if (type === 'close') {
         button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      } else if (type === 'download') {
+        button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       } else {
         button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       }
@@ -1154,7 +1350,11 @@
     }
 
     var fullscreenButton = makeButton('neo-game-fullscreen', 'fullscreen', 'Fullscreen');
+    var downloadButton = makeButton('neo-game-download-html', 'download', 'Download HTML');
     var closeButton = makeButton('neo-game-close', 'close', 'Exit');
+    if (downloadButton.parentNode === controls && closeButton.parentNode === controls && downloadButton.nextSibling !== closeButton) {
+      controls.insertBefore(downloadButton, closeButton);
+    }
 
     function exitFullscreenNow() {
       var activeFullscreen =
@@ -1255,6 +1455,7 @@
         event.stopPropagation();
         try {
           if (target === fullscreenButton) fullscreenNow();
+          else if (target === downloadButton) downloadViewerHtml(selectedGame, parts.stage, parts.title);
           else if (target === closeButton) closeViewerNow();
         } catch (_) {}
       }, true);
@@ -1270,6 +1471,10 @@
     }
 
     fullscreenButton.onclick = function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    downloadButton.onclick = function (event) {
       event.preventDefault();
       event.stopPropagation();
     };
