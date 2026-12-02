@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV24) return;
-  window.__neoSimpleGameUIV24 = true;
+  if (window.__neoSimpleGameUIV25) return;
+  window.__neoSimpleGameUIV25 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -2123,7 +2123,6 @@
     if (!iframe) {
       iframe = document.createElement('iframe');
       iframe.id = 'neo-impostor-legacy-game';
-      iframe.src = GAME_URL;
       iframe.title = 'VS Impostor: Legacy';
       iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
       iframe.setAttribute('allowfullscreen', '');
@@ -2141,6 +2140,16 @@
       iframe.style.zIndex = '1';
       stage.appendChild(iframe);
     }
+
+    // Always enforce the currently configured Legacy host, including when
+    // Neo reuses an iframe created by an older viewer script.
+    var desiredGameUrl = GAME_URL;
+    try { desiredGameUrl = new URL(GAME_URL, document.baseURI).href; } catch (_) {}
+    if (iframe.src !== desiredGameUrl) iframe.src = GAME_URL;
+    iframe.title = 'VS Impostor: Legacy';
+    iframe.style.display = 'block';
+    iframe.style.visibility = 'visible';
+    iframe.style.pointerEvents = 'auto';
   }
 
   function embedTricky(root, stage) {
