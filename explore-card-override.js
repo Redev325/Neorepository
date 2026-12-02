@@ -39,7 +39,7 @@
   var IMPOSTOR_ICON_URL = 'https://raw.githubusercontent.com/Redev325/Neo-websitebrowser/main/assets/V4icon.png';
   var FIRST_IMAGE = '/assets/impostorlegacyfnfmod.jpeg';
   var ICON_URL = 'https://plain-enam-prod-public.komododecks.com/202609/17/Ap8nvejCSQjcy3kMXAbE/image.png';
-  var GAME_URL = 'https://impostorlegacy.runs-on.dev/';
+  var GAME_URL = 'https://impostorlegacy.from-mm.dev/';
   var HANK_GAME_URL = 'https://accelerant.nxtdev.xyz/';
   var SONIC_OLD_BUILD_URL = 'https://sonicexeold.pntr.dev/';
   var SONIC_RESTORED_BUILD_URL = 'https://sonicexerestored.pntr.dev/';
