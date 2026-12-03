@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  if (window.__neoSimpleGameUIV27) return;
-  window.__neoSimpleGameUIV27 = true;
+  if (window.__neoSimpleGameUIV28) return;
+  window.__neoSimpleGameUIV28 = true;
 
   var FIRST_TITLE = 'VS IMPOSTOR: LEGACY';
   var SECOND_TITLE = 'Vs Sonic.exe(2.0-4.0)';
@@ -29,6 +29,14 @@
   var WEDNESDAY_THUMBNAIL = "/assets/Wednesday%27sinfidelitybanner.png";
   var WEDNESDAY_ICON = '/assets/Wilogo.png';
   var WEDNESDAY_GAME_URL = '/game/Friday%20Night%20Funkin%E2%80%99%20Wednesday%27s%20Infidelity.html';
+  var BUCKSHOT_TITLE = 'Buckshot Roulette';
+  var BUCKSHOT_THUMBNAIL = '/assets/%20Buckshotroulettebanner.webp';
+  var BUCKSHOT_ICON = '/assets/buckshotlogo.webp';
+  var BUCKSHOT_GAME_URL = '/game/Buckshot%20Roulette.html';
+  var CLOVER_PIT_TITLE = 'Clover Pit';
+  var CLOVER_PIT_THUMBNAIL = '/assets/cloverpitbanner.webp';
+  var CLOVER_PIT_ICON = '/assets/cloverpitlogo.png';
+  var CLOVER_PIT_GAME_URL = '/game/Clover%20Pit.html';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -93,6 +101,8 @@
     if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
     if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
+    if (base === 'placeholder 014' || base === BUCKSHOT_TITLE.toLowerCase()) return 'buckshot-roulette';
+    if (base === 'placeholder 015' || base === CLOVER_PIT_TITLE.toLowerCase()) return 'clover-pit';
     if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
@@ -638,6 +648,65 @@
         }
       }
     }
+
+    if (gameKey === 'buckshot-roulette') {
+      title.textContent = BUCKSHOT_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+      var buckshotThumbnail = preview.querySelector('.neo-buckshot-roulette-card-image');
+      if (!buckshotThumbnail) {
+        buckshotThumbnail = document.createElement('img');
+        buckshotThumbnail.className = 'neo-buckshot-roulette-card-image';
+        preview.appendChild(buckshotThumbnail);
+      }
+      if (buckshotThumbnail.getAttribute('src') !== BUCKSHOT_THUMBNAIL) buckshotThumbnail.src = BUCKSHOT_THUMBNAIL;
+      buckshotThumbnail.alt = BUCKSHOT_TITLE;
+      buckshotThumbnail.loading = 'lazy';
+      buckshotThumbnail.decoding = 'async';
+      buckshotThumbnail.draggable = false;
+      buckshotThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+      var buckshotChildren = Array.prototype.slice.call(preview.children);
+      for (var bs = 0; bs < buckshotChildren.length; bs++) {
+        if (buckshotChildren[bs] === buckshotThumbnail || buckshotChildren[bs].tagName === 'BUTTON') continue;
+        buckshotChildren[bs].style.display = 'none';
+        buckshotChildren[bs].style.visibility = 'hidden';
+      }
+      var buckshotTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var bst = 0; bst < buckshotTextNodes.length; bst++) {
+        if (/^Placeholder\s*014(?:\s*[—–-]\s*featured\s+game)?$/i.test(exactText(buckshotTextNodes[bst]))) buckshotTextNodes[bst].textContent = BUCKSHOT_TITLE;
+      }
+    }
+    if (gameKey === 'clover-pit') {
+      title.textContent = CLOVER_PIT_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+      var cloverPitThumbnail = preview.querySelector('.neo-clover-pit-card-image');
+      if (!cloverPitThumbnail) {
+        cloverPitThumbnail = document.createElement('img');
+        cloverPitThumbnail.className = 'neo-clover-pit-card-image';
+        preview.appendChild(cloverPitThumbnail);
+      }
+      if (cloverPitThumbnail.getAttribute('src') !== CLOVER_PIT_THUMBNAIL) cloverPitThumbnail.src = CLOVER_PIT_THUMBNAIL;
+      cloverPitThumbnail.alt = CLOVER_PIT_TITLE;
+      cloverPitThumbnail.loading = 'lazy';
+      cloverPitThumbnail.decoding = 'async';
+      cloverPitThumbnail.draggable = false;
+      cloverPitThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+      var cloverPitChildren = Array.prototype.slice.call(preview.children);
+      for (var cp = 0; cp < cloverPitChildren.length; cp++) {
+        if (cloverPitChildren[cp] === cloverPitThumbnail || cloverPitChildren[cp].tagName === 'BUTTON') continue;
+        cloverPitChildren[cp].style.display = 'none';
+        cloverPitChildren[cp].style.visibility = 'hidden';
+      }
+      var cloverPitTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var cpt = 0; cpt < cloverPitTextNodes.length; cpt++) {
+        if (/^Placeholder\s*015(?:\s*[—–-]\s*featured\s+game)?$/i.test(exactText(cloverPitTextNodes[cpt]))) cloverPitTextNodes[cpt].textContent = CLOVER_PIT_TITLE;
+      }
+    }
     if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
@@ -868,10 +937,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -952,7 +1021,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE) {
           title = candidate;
           break;
         }
@@ -979,6 +1048,8 @@
       selectedGame === 'vs-rewrite' ? VS_REWRITE_ICON :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_ICON :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_ICON :
+      selectedGame === 'buckshot-roulette' ? BUCKSHOT_ICON :
+      selectedGame === 'clover-pit' ? CLOVER_PIT_ICON :
       '';
 
     left.style.display = 'flex';
@@ -1052,6 +1123,8 @@
       selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
+      selectedGame === 'buckshot-roulette' ? BUCKSHOT_TITLE :
+      selectedGame === 'clover-pit' ? CLOVER_PIT_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1106,6 +1179,16 @@
         url: WEDNESDAY_GAME_URL,
         filename: "Wednesday's Infidelity.html",
         title: WEDNESDAY_TITLE
+      },
+      'buckshot-roulette': {
+        url: BUCKSHOT_GAME_URL,
+        filename: 'Buckshot Roulette.html',
+        title: BUCKSHOT_TITLE
+      },
+      'clover-pit': {
+        url: CLOVER_PIT_GAME_URL,
+        filename: 'Clover Pit.html',
+        title: CLOVER_PIT_TITLE
       }
     };
 
@@ -2426,6 +2509,73 @@
     }
   }
 
+
+  function embedBuckshotRoulette(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'buckshot-roulette') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+    var iframe = stage.querySelector('#neo-buckshot-roulette-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-buckshot-roulette-game';
+      iframe.src = BUCKSHOT_GAME_URL;
+      iframe.title = BUCKSHOT_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    } else {
+      iframe.style.display = 'block';
+      iframe.style.visibility = 'visible';
+      iframe.style.pointerEvents = 'auto';
+    }
+  }
+
+  function embedCloverPit(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'clover-pit') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+    var iframe = stage.querySelector('#neo-clover-pit-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-clover-pit-game';
+      iframe.src = CLOVER_PIT_GAME_URL;
+      iframe.title = CLOVER_PIT_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    } else {
+      iframe.style.display = 'block';
+      iframe.style.visibility = 'visible';
+      iframe.style.pointerEvents = 'auto';
+    }
+  }
+
   function embedSuggestionsForm(root, stage) {
     if (!root || !stage || getSelectedGame() !== 'suggestions') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
@@ -2461,7 +2611,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game, #neo-buckshot-roulette-game, #neo-clover-pit-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -2539,7 +2689,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2554,6 +2704,8 @@
           selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
+          selectedGame === 'buckshot-roulette' ? BUCKSHOT_TITLE :
+          selectedGame === 'clover-pit' ? CLOVER_PIT_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -2608,6 +2760,8 @@
     if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
     if (selectedGame === 'vs-fleetway') embedVsFleetway(root, parts.stage);
     if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
+    if (selectedGame === 'buckshot-roulette') embedBuckshotRoulette(root, parts.stage);
+    if (selectedGame === 'clover-pit') embedCloverPit(root, parts.stage);
   }
 
   function scheduleViewerActivation() {
