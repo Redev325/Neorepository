@@ -8,6 +8,7 @@ on:
       - "browser-enhancer.js"
       - "index.html"
       - ".github/workflows/check-static-browser.yml"
+      - "server.js"
   workflow_dispatch:
 
 jobs:
@@ -22,10 +23,14 @@ jobs:
           node-version: 22
       - name: Check browser helper syntax
         run: node --check browser-enhancer.js
-      - name: Confirm the page does not load the proxy config
+      - name: Confirm Neo Browser uses its native in-page navigation
         run: |
-          if grep -q 'bunny-proxy-config.js' index.html; then
-            echo "The static page still loads bunny-proxy-config.js"
+          if grep -Eq '<script[^>]+browser-enhancer\\.js' index.html; then
+            echo "The index page is still loading the browser navigation override"
             exit 1
           fi
-          grep -q 'browser-enhancer.js?v=15' index.html
+          if grep -q 'src="/browser-enhancer.js' server.js; then
+            echo "The server is still injecting the browser navigation override"
+            exit 1
+          fi
+          grep -q 'explore-card-override.js?v=174' index.html
