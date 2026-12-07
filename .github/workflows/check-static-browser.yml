@@ -25,7 +25,7 @@ jobs:
         run: node --check browser-enhancer.js
       - name: Confirm Neo Browser uses its native in-page navigation
         run: |
-          if grep -Eq '<script[^>]+browser-enhancer\\.js' index.html; then
+          if grep -q 'browser-enhancer.js' index.html; then
             echo "The index page is still loading the browser navigation override"
             exit 1
           fi
