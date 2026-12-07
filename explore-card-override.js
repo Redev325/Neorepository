@@ -431,8 +431,8 @@
         bloodbathThumbnail.className = 'neo-bloodbath-card-image';
         preview.appendChild(bloodbathThumbnail);
       }
-      if (bloodbathThumbnail.getAttribute('src') !== '/assets/bloodbathfixedthumbnail.png?v=2') {
-        bloodbathThumbnail.src = '/assets/bloodbathfixedthumbnail.png?v=2';
+      if (bloodbathThumbnail.getAttribute('src') !== '/assets/bloodbath%20improved%20thumbnail.png?v=3') {
+        bloodbathThumbnail.src = '/assets/bloodbath%20improved%20thumbnail.png?v=3';
       }
       bloodbathThumbnail.alt = 'Fnf Bloodbath';
       bloodbathThumbnail.loading = 'lazy';
