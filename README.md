@@ -1,31 +1,27 @@
 
 
-## Static-only browser navigation
+## Neo Browser navigation
 
-- Typing a website URL loads that address directly in Neo's browser frame.
-- The browser toolbar includes an **Open current site in a new tab** control for websites that refuse to render inside an iframe.
-- Sites that block framing, require special authentication, rely on unsupported browser features, or restrict network access may not work inside the frame. Opening a page separately may help with ordinary embed restrictions, but it does not bypass network or site access controls.
-- This mode does not proxy or rewrite requests. Cross-origin browser security also prevents Neo from reading every site's internal URL and title, so the Back/Forward controls can only track navigation Neo itself observes.
-- Plain text searches continue to open a normal browser tab.
-
-To keep this version static-only, `bunny-proxy-config.js` is no longer loaded by the page. The older server-side proxy code in the repository is not used by this static mode.
+- The browser's own React page handles the address bar and creates the viewer inside Neo. Submitting a search or website address stays in that viewer rather than opening a separate desktop tab.
+- Searches and external website addresses are routed through the existing `/api/proxy` endpoint. The root Node server in `server.js` provides that endpoint through `api/proxy.js`.
+- To run the complete browser backend, use Node.js with `npm install` followed by `npm start`. A static-only host such as GitHub Pages or a DNS-only host cannot execute the proxy endpoint; in that setup external browsing needs a separately deployed proxy API configured through `window.NEO_PROXY_ORIGIN`.
+- Some websites may still refuse proxy access or require authentication, WebSockets, service workers, or browser features that an iframe cannot fully support. Neo does not bypass sign-in requirements, network restrictions, or a site's access rules.
 
 ## Cursor
 
-The existing Neo cursor effects remain part of the parent website. Static-only mode does not inject cursor code into external pages.
+The existing Neo cursor effects remain part of the parent website. The browser iframe retains the permissions required for fullscreen, autoplay, gamepad, and pointer-lock where the destination site supports them.
 
 ## Notes
 
-Some complex websites and games may still not work because they can use WebSockets, service workers, custom networking, restrictive security policies, or APIs that need additional proxy-aware handling.
-
+The browser navigation override was removed because it intercepted the React address-bar form before the app could render its iframe. Neo now uses the browser page's native in-app navigation and its own Back, Forward, and Home controls.
 
 ## Search and navigation
 
-Typing plain text in the browser address field opens a normal browser search tab. Explicit website URLs are loaded directly in the browser frame. Because there is no server-side proxy in static-only mode, pages that prohibit iframe embedding must be opened separately, and pages may navigate internally without Neo being able to read their cross-origin URL.
+Plain-text searches and typed URLs are loaded inside Neo's iframe. No automatic external-tab opening is used by the Neo Browser address bar.
 
 ## Performance
 
-This version sends requests directly from the user's browser to the requested website. It does not relay responses through Neo or cache other sites' responses.
+External page content is fetched through the configured proxy backend. Proxy responses are not cached by the current server handler.
 
 ## Text Randomizer
 List of text:
