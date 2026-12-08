@@ -37,6 +37,18 @@
   var CLOVER_PIT_THUMBNAIL = '/assets/cloverpitbanner.webp';
   var CLOVER_PIT_ICON = '/assets/cloverpitlogo.png';
   var CLOVER_PIT_GAME_URL = '/game/Clover%20Pit.html';
+  var INDIE_CROSS_TITLE = 'Indie Cross';
+  var INDIE_CROSS_THUMBNAIL = '/assets/Indircrossthumbnail.png';
+  var INDIE_CROSS_ICON = '/assets/indiecrossfnflogo.jpg';
+  var INDIE_CROSS_GAME_URL = "/game/Friday%20Night%20Funkin%27_%20Indie%20Cross.html";
+  var MARIO_MADNESS_TITLE = "Mario's Madness";
+  var MARIO_MADNESS_THUMBNAIL = '/assets/MariosMadnessV2Banner.webp';
+  var MARIO_MADNESS_ICON = '/assets/MariosMadnessV2Banner.webp';
+  var MARIO_MADNESS_GAME_URL = "/game/Friday%20Night%20Funkin%27_%20Mario%27s%20Madness.html";
+  var VS_KAPI_TITLE = 'Vs Kapi';
+  var VS_KAPI_THUMBNAIL = '/assets/vskapibanner.png';
+  var VS_KAPI_ICON = '/assets/vskapilogo.png';
+  var VS_KAPI_GAME_URL = '/game/Friday%20Night%20Funkin%20VS.%20KAPI.html';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -102,7 +114,10 @@
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
     if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
     if (base === 'placeholder 014' || base === BUCKSHOT_TITLE.toLowerCase()) return 'buckshot-roulette';
-    if (base === 'placeholder 015' || base === CLOVER_PIT_TITLE.toLowerCase()) return 'clover-pit';
+    if (base === 'placeholder 015' || base === 'placeholder 15' || base === CLOVER_PIT_TITLE.toLowerCase()) return 'clover-pit';
+    if (base === 'placeholder 016' || base === 'placeholder 16' || base === INDIE_CROSS_TITLE.toLowerCase()) return 'indie-cross';
+    if (base === 'placeholder 017' || base === 'placeholder 17' || base === MARIO_MADNESS_TITLE.toLowerCase()) return 'mario-madness';
+    if (base === 'placeholder 018' || base === 'placeholder 18' || base === VS_KAPI_TITLE.toLowerCase() || base === 'vs. kapi') return 'vs-kapi';
     if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
@@ -379,6 +394,41 @@
       }
     }
     repairFavoriteButtons(card);
+  }
+
+  function applyNumberedGameCard(card, title, preview, gameKey, gameTitle, thumbnail, placeholderNumber) {
+    title.textContent = gameTitle;
+    preview.style.background = '#000';
+    preview.style.backgroundColor = '#000';
+    preview.style.backgroundImage = 'none';
+    preview.style.boxShadow = 'none';
+
+    var imageClass = 'neo-' + gameKey + '-card-image';
+    var thumbnailImage = preview.querySelector('.' + imageClass);
+    if (!thumbnailImage) {
+      thumbnailImage = document.createElement('img');
+      thumbnailImage.className = imageClass;
+      preview.appendChild(thumbnailImage);
+    }
+    if (thumbnailImage.getAttribute('src') !== thumbnail) thumbnailImage.src = thumbnail;
+    thumbnailImage.alt = gameTitle;
+    thumbnailImage.loading = 'lazy';
+    thumbnailImage.decoding = 'async';
+    thumbnailImage.draggable = false;
+    thumbnailImage.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+    var previewChildren = Array.prototype.slice.call(preview.children);
+    for (var i = 0; i < previewChildren.length; i++) {
+      if (previewChildren[i] === thumbnailImage || previewChildren[i].tagName === 'BUTTON') continue;
+      previewChildren[i].style.display = 'none';
+      previewChildren[i].style.visibility = 'hidden';
+    }
+
+    var placeholderPattern = new RegExp('^Placeholder\\s*0*' + placeholderNumber + '(?:\\s*[—–-]\\s*featured\\s+game)?$', 'i');
+    var textNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+    for (var nodeIndex = 0; nodeIndex < textNodes.length; nodeIndex++) {
+      if (placeholderPattern.test(exactText(textNodes[nodeIndex]))) textNodes[nodeIndex].textContent = gameTitle;
+    }
   }
 
   function simplifyCard(card, gameKey) {
@@ -707,6 +757,15 @@
         if (/^Placeholder\s*015(?:\s*[—–-]\s*featured\s+game)?$/i.test(exactText(cloverPitTextNodes[cpt]))) cloverPitTextNodes[cpt].textContent = CLOVER_PIT_TITLE;
       }
     }
+    if (gameKey === 'indie-cross') {
+      applyNumberedGameCard(card, title, preview, gameKey, INDIE_CROSS_TITLE, INDIE_CROSS_THUMBNAIL, 16);
+    }
+    if (gameKey === 'mario-madness') {
+      applyNumberedGameCard(card, title, preview, gameKey, MARIO_MADNESS_TITLE, MARIO_MADNESS_THUMBNAIL, 17);
+    }
+    if (gameKey === 'vs-kapi') {
+      applyNumberedGameCard(card, title, preview, gameKey, VS_KAPI_TITLE, VS_KAPI_THUMBNAIL, 18);
+    }
     if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
@@ -937,10 +996,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit' || window.__neoSelectedGame === 'indie-cross' || window.__neoSelectedGame === 'mario-madness' || window.__neoSelectedGame === 'vs-kapi') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit' || value === 'indie-cross' || value === 'mario-madness' || value === 'vs-kapi') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -1018,10 +1077,10 @@
       for (var i = 0; i < titleNodes.length; i++) {
         var candidate = titleNodes[i];
         var t = exactText(candidate);
-        if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' ||
+        if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' || t === 'Placeholder 16' || t === 'Placeholder 17' || t === 'Placeholder 18' || t === 'Placeholder 016' || t === 'Placeholder 017' || t === 'Placeholder 018' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE) {
           title = candidate;
           break;
         }
@@ -1050,6 +1109,9 @@
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_ICON :
       selectedGame === 'buckshot-roulette' ? BUCKSHOT_ICON :
       selectedGame === 'clover-pit' ? CLOVER_PIT_ICON :
+      selectedGame === 'indie-cross' ? INDIE_CROSS_ICON :
+      selectedGame === 'mario-madness' ? MARIO_MADNESS_ICON :
+      selectedGame === 'vs-kapi' ? VS_KAPI_ICON :
       '';
 
     left.style.display = 'flex';
@@ -1125,6 +1187,9 @@
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
       selectedGame === 'buckshot-roulette' ? BUCKSHOT_TITLE :
       selectedGame === 'clover-pit' ? CLOVER_PIT_TITLE :
+      selectedGame === 'indie-cross' ? INDIE_CROSS_TITLE :
+      selectedGame === 'mario-madness' ? MARIO_MADNESS_TITLE :
+      selectedGame === 'vs-kapi' ? VS_KAPI_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1189,6 +1254,21 @@
         url: CLOVER_PIT_GAME_URL,
         filename: 'Clover Pit.html',
         title: CLOVER_PIT_TITLE
+      },
+      'indie-cross': {
+        url: INDIE_CROSS_GAME_URL,
+        filename: 'Indie Cross.html',
+        title: INDIE_CROSS_TITLE
+      },
+      'mario-madness': {
+        url: MARIO_MADNESS_GAME_URL,
+        filename: "Mario's Madness.html",
+        title: MARIO_MADNESS_TITLE
+      },
+      'vs-kapi': {
+        url: VS_KAPI_GAME_URL,
+        filename: 'Vs Kapi.html',
+        title: VS_KAPI_TITLE
       }
     };
 
@@ -2576,6 +2656,40 @@
     }
   }
 
+  function embedLocalHtmlGame(root, stage, gameKey, frameId, gameUrl, gameTitle) {
+    if (!root || !stage || getSelectedGame() !== gameKey) return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+
+    var iframe = stage.querySelector('#' + frameId);
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = frameId;
+      iframe.src = gameUrl;
+      iframe.title = gameTitle;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    } else {
+      iframe.style.display = 'block';
+      iframe.style.visibility = 'visible';
+      iframe.style.pointerEvents = 'auto';
+    }
+  }
+
   function embedSuggestionsForm(root, stage) {
     if (!root || !stage || getSelectedGame() !== 'suggestions') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
@@ -2611,7 +2725,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game, #neo-buckshot-roulette-game, #neo-clover-pit-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game, #neo-buckshot-roulette-game, #neo-clover-pit-game, #neo-indie-cross-game, #neo-mario-madness-game, #neo-vs-kapi-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -2689,7 +2803,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit' || selectedGame === 'indie-cross' || selectedGame === 'mario-madness' || selectedGame === 'vs-kapi') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2706,6 +2820,9 @@
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
           selectedGame === 'buckshot-roulette' ? BUCKSHOT_TITLE :
           selectedGame === 'clover-pit' ? CLOVER_PIT_TITLE :
+      selectedGame === 'indie-cross' ? INDIE_CROSS_TITLE :
+      selectedGame === 'mario-madness' ? MARIO_MADNESS_TITLE :
+      selectedGame === 'vs-kapi' ? VS_KAPI_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -2762,6 +2879,9 @@
     if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
     if (selectedGame === 'buckshot-roulette') embedBuckshotRoulette(root, parts.stage);
     if (selectedGame === 'clover-pit') embedCloverPit(root, parts.stage);
+    if (selectedGame === 'indie-cross') embedLocalHtmlGame(root, parts.stage, 'indie-cross', 'neo-indie-cross-game', INDIE_CROSS_GAME_URL, INDIE_CROSS_TITLE);
+    if (selectedGame === 'mario-madness') embedLocalHtmlGame(root, parts.stage, 'mario-madness', 'neo-mario-madness-game', MARIO_MADNESS_GAME_URL, MARIO_MADNESS_TITLE);
+    if (selectedGame === 'vs-kapi') embedLocalHtmlGame(root, parts.stage, 'vs-kapi', 'neo-vs-kapi-game', VS_KAPI_GAME_URL, VS_KAPI_TITLE);
   }
 
   function scheduleViewerActivation() {
