@@ -49,6 +49,10 @@
   var VS_KAPI_THUMBNAIL = '/assets/vskapibanner.png';
   var VS_KAPI_ICON = '/assets/vskapilogo.png';
   var VS_KAPI_GAME_URL = '/game/Friday%20Night%20Funkin%20VS.%20KAPI.html';
+  var SONIC_MANIA_TITLE = 'Sonic Mania';
+  var SONIC_MANIA_THUMBNAIL = '/assets/sonicmaniaplusbanner.png';
+  var SONIC_MANIA_ICON = SONIC_MANIA_THUMBNAIL;
+  var SONIC_MANIA_GAME_URL = '/game/Sonic%20Mania.html';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
   var VIEWER_TITLE = 'VS Impostor:Legacy';
@@ -118,6 +122,7 @@
     if (base === 'placeholder 016' || base === 'placeholder 16' || base === INDIE_CROSS_TITLE.toLowerCase()) return 'indie-cross';
     if (base === 'placeholder 017' || base === 'placeholder 17' || base === MARIO_MADNESS_TITLE.toLowerCase()) return 'mario-madness';
     if (base === 'placeholder 018' || base === 'placeholder 18' || base === VS_KAPI_TITLE.toLowerCase() || base === 'vs. kapi') return 'vs-kapi';
+    if (base === 'placeholder 019' || base === 'placeholder 19' || base === SONIC_MANIA_TITLE.toLowerCase()) return 'sonic-mania';
     if (base === SEVENTH_TITLE.toLowerCase() || base === 'placeholder 007') return 'suggestions';
     return '';
   }
@@ -766,6 +771,9 @@
     if (gameKey === 'vs-kapi') {
       applyNumberedGameCard(card, title, preview, gameKey, VS_KAPI_TITLE, VS_KAPI_THUMBNAIL, 18);
     }
+    if (gameKey === 'sonic-mania') {
+      applyNumberedGameCard(card, title, preview, gameKey, SONIC_MANIA_TITLE, SONIC_MANIA_THUMBNAIL, 19);
+    }
     if (gameKey === 'suggestions') {
       // Suggestions uses the supplied repository artwork for its card thumbnail.
       title.textContent = SEVENTH_TITLE;
@@ -996,10 +1004,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit' || window.__neoSelectedGame === 'indie-cross' || window.__neoSelectedGame === 'mario-madness' || window.__neoSelectedGame === 'vs-kapi') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit' || window.__neoSelectedGame === 'indie-cross' || window.__neoSelectedGame === 'mario-madness' || window.__neoSelectedGame === 'vs-kapi' || window.__neoSelectedGame === 'sonic-mania') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit' || value === 'indie-cross' || value === 'mario-madness' || value === 'vs-kapi') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit' || value === 'indie-cross' || value === 'mario-madness' || value === 'vs-kapi' || value === 'sonic-mania') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -1080,7 +1088,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' || t === 'Placeholder 16' || t === 'Placeholder 17' || t === 'Placeholder 18' || t === 'Placeholder 016' || t === 'Placeholder 017' || t === 'Placeholder 018' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE) {
           title = candidate;
           break;
         }
@@ -1112,6 +1120,7 @@
       selectedGame === 'indie-cross' ? INDIE_CROSS_ICON :
       selectedGame === 'mario-madness' ? MARIO_MADNESS_ICON :
       selectedGame === 'vs-kapi' ? VS_KAPI_ICON :
+      selectedGame === 'sonic-mania' ? SONIC_MANIA_ICON :
       '';
 
     left.style.display = 'flex';
@@ -1190,6 +1199,7 @@
       selectedGame === 'indie-cross' ? INDIE_CROSS_TITLE :
       selectedGame === 'mario-madness' ? MARIO_MADNESS_TITLE :
       selectedGame === 'vs-kapi' ? VS_KAPI_TITLE :
+      selectedGame === 'sonic-mania' ? SONIC_MANIA_TITLE :
       parts.title.textContent;
 
     if (parts.title.textContent !== desiredTitle) parts.title.textContent = desiredTitle;
@@ -1269,6 +1279,11 @@
         url: VS_KAPI_GAME_URL,
         filename: 'Vs Kapi.html',
         title: VS_KAPI_TITLE
+      },
+      'sonic-mania': {
+        url: SONIC_MANIA_GAME_URL,
+        filename: 'Sonic Mania.html',
+        title: SONIC_MANIA_TITLE
       }
     };
 
@@ -2725,7 +2740,7 @@
 
   function removeStrayGameIframe() {
     if (!isExplorePage() || getSelectedGame()) return;
-    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game, #neo-buckshot-roulette-game, #neo-clover-pit-game, #neo-indie-cross-game, #neo-mario-madness-game, #neo-vs-kapi-game');
+    var frames = document.querySelectorAll('#neo-impostor-legacy-game, #neo-sonic-old-build, #neo-sonic-restored-build, #neo-accelerant-hank-game, #neo-tricky-game, #neo-suggestions-form, #neo-bloodbath-eng-game, #neo-cuphead-game, #neo-minecraft-pe-game, #neo-vs-rewrite-game, #neo-vs-fleetway-game, #neo-wednesdays-infidelity-game, #neo-buckshot-roulette-game, #neo-clover-pit-game, #neo-indie-cross-game, #neo-mario-madness-game, #neo-vs-kapi-game, #neo-sonic-mania-game');
     for (var i = 0; i < frames.length; i++) frames[i].remove();
   }
 
@@ -2803,7 +2818,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit' || selectedGame === 'indie-cross' || selectedGame === 'mario-madness' || selectedGame === 'vs-kapi') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit' || selectedGame === 'indie-cross' || selectedGame === 'mario-madness' || selectedGame === 'vs-kapi' || selectedGame === 'sonic-mania') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2823,6 +2838,7 @@
       selectedGame === 'indie-cross' ? INDIE_CROSS_TITLE :
       selectedGame === 'mario-madness' ? MARIO_MADNESS_TITLE :
       selectedGame === 'vs-kapi' ? VS_KAPI_TITLE :
+      selectedGame === 'sonic-mania' ? SONIC_MANIA_TITLE :
           parts.title.textContent;
         root.setAttribute('data-neo-game-viewer', selectedGame);
         updateViewerLogo(parts, selectedGame);
@@ -2882,6 +2898,7 @@
     if (selectedGame === 'indie-cross') embedLocalHtmlGame(root, parts.stage, 'indie-cross', 'neo-indie-cross-game', INDIE_CROSS_GAME_URL, INDIE_CROSS_TITLE);
     if (selectedGame === 'mario-madness') embedLocalHtmlGame(root, parts.stage, 'mario-madness', 'neo-mario-madness-game', MARIO_MADNESS_GAME_URL, MARIO_MADNESS_TITLE);
     if (selectedGame === 'vs-kapi') embedLocalHtmlGame(root, parts.stage, 'vs-kapi', 'neo-vs-kapi-game', VS_KAPI_GAME_URL, VS_KAPI_TITLE);
+    if (selectedGame === 'sonic-mania') embedLocalHtmlGame(root, parts.stage, 'sonic-mania', 'neo-sonic-mania-game', SONIC_MANIA_GAME_URL, SONIC_MANIA_TITLE);
   }
 
   function scheduleViewerActivation() {
