@@ -51,7 +51,7 @@
   var VS_KAPI_GAME_URL = '/game/Friday%20Night%20Funkin%20VS.%20KAPI.html';
   var SONIC_MANIA_TITLE = 'Sonic Mania';
   var SONIC_MANIA_THUMBNAIL = '/assets/sonicmaniaplusbanner.png';
-  var SONIC_MANIA_ICON = SONIC_MANIA_THUMBNAIL;
+  var SONIC_MANIA_ICON = '/assets/sonicmaniaplusicon.png';
   var SONIC_MANIA_GAME_URL = '/game/Sonic%20Mania.html';
   var TRICKY_ICON_URL = '/assets/Vstrickylogo.png?v=1';
   var SECOND_IMAGE = '/assets/Vs.exe.png?v=1';
