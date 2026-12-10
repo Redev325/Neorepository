@@ -43,7 +43,7 @@
   var INDIE_CROSS_GAME_URL = "/game/Friday%20Night%20Funkin%27_%20Indie%20Cross.html";
   var MARIO_MADNESS_TITLE = "Mario's Madness";
   var MARIO_MADNESS_THUMBNAIL = '/assets/MariosMadnessV2Banner.webp';
-  var MARIO_MADNESS_ICON = '/assets/MariosMadnessV2Banner.webp';
+  var MARIO_MADNESS_ICON = '/assets/Mariosmadnesslogo.webp';
   var MARIO_MADNESS_GAME_URL = "/game/Friday%20Night%20Funkin%27_%20Mario%27s%20Madness.html";
   var VS_KAPI_TITLE = 'Vs Kapi';
   var VS_KAPI_THUMBNAIL = '/assets/vskapibanner.png';
