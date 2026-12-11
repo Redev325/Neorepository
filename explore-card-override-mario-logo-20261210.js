@@ -1141,7 +1141,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' || t === 'Placeholder 16' || t === 'Placeholder 17' || t === 'Placeholder 18' || t === 'Placeholder 20' || t === 'Placeholder 020' || t === 'Placeholder 016' || t === 'Placeholder 017' || t === 'Placeholder 018' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === EAGLERCRAFT_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === EAGLERCRAFT_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
           title = candidate;
           break;
         }
