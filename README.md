@@ -3,7 +3,7 @@
 ## Neo Browser navigation
 
 - The browser's own React page handles the address bar and creates the viewer inside Neo. Submitting a search or website address stays in that viewer rather than opening a separate desktop tab.
-- Searches and external website addresses are routed through the existing `/api/proxy` endpoint. The root Node server in `server.js` provides that endpoint through `handlers/remote-content.js`.
+- Searches and external website addresses are routed through the existing `/api/search` and `/api/proxy` endpoints. The root Node server in `server.js` uses `handlers/search.js` and `handlers/remote-content.js` to handle those requests.
 - To run the complete browser backend, use Node.js with `npm install` followed by `npm start`. A static-only host such as GitHub Pages or a DNS-only host cannot execute the proxy endpoint; in that setup external browsing needs a separately deployed proxy API configured through `window.NEO_PROXY_ORIGIN`.
 - Some websites may still refuse proxy access or require authentication, WebSockets, service workers, or browser features that an iframe cannot fully support. Neo does not bypass sign-in requirements, network restrictions, or a site's access rules.
 
