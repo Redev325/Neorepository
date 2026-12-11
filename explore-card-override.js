@@ -15,11 +15,15 @@
   var CUPHEAD_TITLE = 'Cuphead';
   var CUPHEAD_THUMBNAIL = '/assets/cupheadbanner.png';
   var CUPHEAD_ICON = '/assets/cupheadicon.png';
-  var MINECRAFT_PE_TITLE = 'Minecraft';
-  var MINECRAFT_PE_THUMBNAIL = '/assets/Minecraft(eaglercraft)thumbnail.jpg';
-  var MINECRAFT_PE_ICON = '/assets/minecraft(eaglercraft)logo.png';
+  var EAGLERCRAFT_TITLE = 'Minecraft';
+  var EAGLERCRAFT_THUMBNAIL = '/assets/Minecraft(eaglercraft)thumbnail.jpg';
+  var EAGLERCRAFT_ICON = '/assets/minecraft(eaglercraft)logo.png';
   var MINECRAFT_SELECTION_IMAGE = '/assets/Minecraft(eaglercraft)selection.png';
-  var MINECRAFT_BASE_RELEASE_URL = 'https://github.com/Redev325/Neo/releases/tag/Eaglercraft';
+  var EAGLERCRAFT_BASE_RELEASE_URL = 'https://github.com/Redev325/Neo/releases/tag/Eaglercraft';
+  var MINECRAFT_PE_TITLE = 'Minecraft Pocket Edition';
+  var MINECRAFT_PE_THUMBNAIL = '/assets/MCPE%20thumbnail.jpeg';
+  var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
+  var MINECRAFT_PE_GAME_URL = '/game/Minecraft%20Pocket%20Edition.html';
   var VS_REWRITE_TITLE = 'Vs. Rewrite';
   var VS_REWRITE_THUMBNAIL = '/assets/VsRewriteRound2Banner.webp';
   var VS_REWRITE_ICON = '/assets/VsRewritelogo.png';
@@ -119,7 +123,8 @@
     if (base === SIXTH_TITLE.toLowerCase() || base === 'placeholder 006') return 'tricky-clowned-out';
     if (base === 'placeholder 008' || base === 'fnf bloodbath') return 'bloodbath';
     if (base === 'placeholder 009' || base === CUPHEAD_TITLE.toLowerCase()) return 'cuphead';
-    if (base === 'placeholder 010' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pocket edition' || base === 'minecraft pe' || base === 'minecraft (eaglercraft)' || base === 'eaglercraft') return 'minecraft-pe';
+    if (base === 'placeholder 010' || base === EAGLERCRAFT_TITLE.toLowerCase() || base === 'minecraft (eaglercraft)' || base === 'eaglercraft') return 'minecraft-eaglercraft';
+    if (base === 'placeholder 021' || base === 'placeholder 21' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pe') return 'minecraft-pe';
     if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
     if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
@@ -558,8 +563,8 @@
         }
       }
     }
-    if (gameKey === 'minecraft-pe') {
-      title.textContent = MINECRAFT_PE_TITLE;
+    if (gameKey === 'minecraft-eaglercraft') {
+      title.textContent = EAGLERCRAFT_TITLE;
       preview.style.background = '#000';
       preview.style.backgroundColor = '#000';
       preview.style.backgroundImage = 'none';
@@ -571,10 +576,10 @@
         minecraftThumbnail.className = 'neo-minecraft-pe-card-image';
         preview.appendChild(minecraftThumbnail);
       }
-      if (minecraftThumbnail.getAttribute('src') !== MINECRAFT_PE_THUMBNAIL) {
-        minecraftThumbnail.src = MINECRAFT_PE_THUMBNAIL;
+      if (minecraftThumbnail.getAttribute('src') !== EAGLERCRAFT_THUMBNAIL) {
+        minecraftThumbnail.src = EAGLERCRAFT_THUMBNAIL;
       }
-      minecraftThumbnail.alt = MINECRAFT_PE_TITLE;
+      minecraftThumbnail.alt = EAGLERCRAFT_TITLE;
       minecraftThumbnail.loading = 'lazy';
       minecraftThumbnail.decoding = 'async';
       minecraftThumbnail.draggable = false;
@@ -593,6 +598,44 @@
         var minecraftText = exactText(minecraftTextNodes[mct]);
         if (/^Placeholder\s*010(?:\s*[—–-]\s*featured\s+game)?$/i.test(minecraftText)) {
           minecraftTextNodes[mct].textContent = 'Minecraft';
+        }
+      }
+    }
+    if (gameKey === 'minecraft-pe') {
+      title.textContent = MINECRAFT_PE_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+
+      var mcpeThumbnail = preview.querySelector('.neo-minecraft-pocket-edition-card-image');
+      if (!mcpeThumbnail) {
+        mcpeThumbnail = document.createElement('img');
+        mcpeThumbnail.className = 'neo-minecraft-pocket-edition-card-image';
+        preview.appendChild(mcpeThumbnail);
+      }
+      if (mcpeThumbnail.getAttribute('src') !== MINECRAFT_PE_THUMBNAIL) {
+        mcpeThumbnail.src = MINECRAFT_PE_THUMBNAIL;
+      }
+      mcpeThumbnail.alt = MINECRAFT_PE_TITLE;
+      mcpeThumbnail.loading = 'lazy';
+      mcpeThumbnail.decoding = 'async';
+      mcpeThumbnail.draggable = false;
+      mcpeThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+      var mcpeChildren = Array.prototype.slice.call(preview.children);
+      for (var mcpe = 0; mcpe < mcpeChildren.length; mcpe++) {
+        var mcpeChild = mcpeChildren[mcpe];
+        if (mcpeChild === mcpeThumbnail || mcpeChild.tagName === 'BUTTON') continue;
+        mcpeChild.style.display = 'none';
+        mcpeChild.style.visibility = 'hidden';
+      }
+
+      var mcpeTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var mcpet = 0; mcpet < mcpeTextNodes.length; mcpet++) {
+        var mcpeText = exactText(mcpeTextNodes[mcpet]);
+        if (/^Placeholder\s*021(?:\s*[—–-]\s*featured\s+game)?$/i.test(mcpeText)) {
+          mcpeTextNodes[mcpet].textContent = MINECRAFT_PE_TITLE;
         }
       }
     }
@@ -1014,10 +1057,10 @@
     }
   }
   function getSelectedGame() {
-    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit' || window.__neoSelectedGame === 'indie-cross' || window.__neoSelectedGame === 'mario-madness' || window.__neoSelectedGame === 'vs-kapi' || window.__neoSelectedGame === 'sonic-mania' || window.__neoSelectedGame === 'ultrakill') return window.__neoSelectedGame;
+    if (window.__neoSelectedGame === 'sonic' || window.__neoSelectedGame === 'impostor' || window.__neoSelectedGame === 'hank' || window.__neoSelectedGame === 'vs-impostor' || window.__neoSelectedGame === 'tricky' || window.__neoSelectedGame === 'tricky-clowned-out' || window.__neoSelectedGame === 'suggestions' || window.__neoSelectedGame === 'bloodbath' || window.__neoSelectedGame === 'cuphead' || window.__neoSelectedGame === 'minecraft-eaglercraft' || window.__neoSelectedGame === 'minecraft-pe' || window.__neoSelectedGame === 'vs-rewrite' || window.__neoSelectedGame === 'vs-fleetway' || window.__neoSelectedGame === 'wednesdays-infidelity' || window.__neoSelectedGame === 'buckshot-roulette' || window.__neoSelectedGame === 'clover-pit' || window.__neoSelectedGame === 'indie-cross' || window.__neoSelectedGame === 'mario-madness' || window.__neoSelectedGame === 'vs-kapi' || window.__neoSelectedGame === 'sonic-mania' || window.__neoSelectedGame === 'ultrakill') return window.__neoSelectedGame;
     try {
       var value = sessionStorage.getItem(SELECTED_GAME_KEY);
-      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit' || value === 'indie-cross' || value === 'mario-madness' || value === 'vs-kapi' || value === 'sonic-mania' || value === 'ultrakill') {
+      if (value === 'sonic' || value === 'impostor' || value === 'hank' || value === 'vs-impostor' || value === 'tricky' || value === 'tricky-clowned-out' || value === 'suggestions' || value === 'bloodbath' || value === 'cuphead' || value === 'minecraft-eaglercraft' || value === 'minecraft-pe' || value === 'vs-rewrite' || value === 'vs-fleetway' || value === 'wednesdays-infidelity' || value === 'buckshot-roulette' || value === 'clover-pit' || value === 'indie-cross' || value === 'mario-madness' || value === 'vs-kapi' || value === 'sonic-mania' || value === 'ultrakill') {
         window.__neoSelectedGame = value;
         window.__neoSonicViewer = value === 'sonic';
         return value;
@@ -1098,7 +1141,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' || t === 'Placeholder 16' || t === 'Placeholder 17' || t === 'Placeholder 18' || t === 'Placeholder 20' || t === 'Placeholder 020' || t === 'Placeholder 016' || t === 'Placeholder 017' || t === 'Placeholder 018' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === EAGLERCRAFT_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
           title = candidate;
           break;
         }
@@ -1121,6 +1164,7 @@
       selectedGame === 'bloodbath' ? '/assets/bloodbathlogofnf.png?v=2' :
       selectedGame === 'suggestions' ? SUGGESTIONS_IMAGE :
       selectedGame === 'cuphead' ? CUPHEAD_ICON :
+      selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_ICON :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_ICON :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_ICON :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_ICON :
@@ -1201,6 +1245,7 @@
       selectedGame === 'bloodbath' ? 'FNF:BLOODBATH' :
       selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
       selectedGame === 'cuphead' ? CUPHEAD_TITLE :
+      selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_TITLE :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
@@ -1247,9 +1292,14 @@
         filename: 'Cuphead.html',
         title: 'Cuphead'
       },
-      'minecraft-pe': {
-        url: MINECRAFT_BASE_RELEASE_URL,
+      'minecraft-eaglercraft': {
+        url: EAGLERCRAFT_BASE_RELEASE_URL,
         filename: 'Minecraft Eaglercraft 26.2.html',
+        title: EAGLERCRAFT_TITLE
+      },
+      'minecraft-pe': {
+        url: MINECRAFT_PE_GAME_URL,
+        filename: 'Minecraft Pocket Edition.html',
         title: MINECRAFT_PE_TITLE
       },
       'vs-rewrite': {
@@ -2494,8 +2544,8 @@
     }
   }
 
-  function setupMinecraftSelection(stage) {
-    if (!stage || getSelectedGame() !== 'minecraft-pe') return;
+  function setupEaglercraftSelection(stage) {
+    if (!stage || getSelectedGame() !== 'minecraft-eaglercraft') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
     stage.style.overflow = 'hidden';
     stage.style.backgroundColor = '#000';
@@ -2586,7 +2636,7 @@
       createMinecraftChoice('neo-minecraft-base-choice', 'Minecraft — Eaglercraft 26.2 (Base Game)', {
         x: 112, y: 263, w: 335, h: 125
       }, function () {
-        window.open(MINECRAFT_BASE_RELEASE_URL, '_blank', 'noopener,noreferrer');
+        window.open(EAGLERCRAFT_BASE_RELEASE_URL, '_blank', 'noopener,noreferrer');
       });
       createMinecraftChoice('neo-minecraft-mods-choice', 'Minecraft — EaglerForge Mods', {
         x: 653, y: 263, w: 325, h: 125
@@ -2648,6 +2698,36 @@
     shell.style.display = 'block';
     shell.style.visibility = 'visible';
     shell.style.pointerEvents = 'auto';
+  }
+
+  function embedMinecraftPE(root, stage) {
+    if (!root || !stage || getSelectedGame() !== 'minecraft-pe') return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    stage.style.overflow = 'hidden';
+    stage.style.background = '#000';
+
+    var iframe = stage.querySelector('#neo-minecraft-pe-game');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'neo-minecraft-pe-game';
+      iframe.src = MINECRAFT_PE_GAME_URL;
+      iframe.title = MINECRAFT_PE_TITLE;
+      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('playsinline', '');
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.position = 'absolute';
+      iframe.style.inset = '0';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.style.margin = '0';
+      iframe.style.padding = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#000';
+      iframe.style.zIndex = '1';
+      stage.appendChild(iframe);
+    }
   }
 
   function embedVsRewrite(root, stage) {
@@ -2962,7 +3042,7 @@
 
     if (parts.title) {
       parts.title.setAttribute('data-neo-game-viewer-title', selectedGame || 'generic');
-      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit' || selectedGame === 'indie-cross' || selectedGame === 'mario-madness' || selectedGame === 'vs-kapi' || selectedGame === 'sonic-mania' || selectedGame === 'ultrakill') {
+      if (selectedGame === 'sonic' || selectedGame === 'hank' || selectedGame === 'impostor' || selectedGame === 'vs-impostor' || selectedGame === 'tricky' || selectedGame === 'tricky-clowned-out' || selectedGame === 'suggestions' || selectedGame === 'bloodbath' || selectedGame === 'cuphead' || selectedGame === 'minecraft-eaglercraft' || selectedGame === 'minecraft-pe' || selectedGame === 'vs-rewrite' || selectedGame === 'vs-fleetway' || selectedGame === 'wednesdays-infidelity' || selectedGame === 'buckshot-roulette' || selectedGame === 'clover-pit' || selectedGame === 'indie-cross' || selectedGame === 'mario-madness' || selectedGame === 'vs-kapi' || selectedGame === 'sonic-mania' || selectedGame === 'ultrakill') {
         parts.title.textContent =
           selectedGame === 'sonic' ? SONIC_VIEWER_TITLE :
           selectedGame === 'hank' ? THIRD_TITLE :
@@ -2973,7 +3053,8 @@
           selectedGame === 'bloodbath' ? 'FNF:BLOODBATH' :
           selectedGame === 'suggestions' ? SUGGESTIONS_TITLE :
           selectedGame === 'cuphead' ? CUPHEAD_TITLE :
-          selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
+          selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_TITLE :
+      selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
           selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
@@ -3034,7 +3115,8 @@
     if (selectedGame === 'suggestions') embedSuggestionsForm(root, parts.stage);
     if (selectedGame === 'bloodbath') setupBloodbathSelection(parts.stage);
     if (selectedGame === 'cuphead') embedCuphead(root, parts.stage);
-    if (selectedGame === 'minecraft-pe') setupMinecraftSelection(parts.stage);
+    if (selectedGame === 'minecraft-eaglercraft') setupEaglercraftSelection(parts.stage);
+    if (selectedGame === 'minecraft-pe') embedMinecraftPE(root, parts.stage);
     if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
     if (selectedGame === 'vs-fleetway') embedVsFleetway(root, parts.stage);
     if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
