@@ -15,9 +15,11 @@
   var CUPHEAD_TITLE = 'Cuphead';
   var CUPHEAD_THUMBNAIL = '/assets/cupheadbanner.png';
   var CUPHEAD_ICON = '/assets/cupheadicon.png';
-  var MINECRAFT_PE_TITLE = 'Minecraft PE';
-  var MINECRAFT_PE_THUMBNAIL = '/assets/MCPE%20thumbnail.jpeg';
-  var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
+  var MINECRAFT_PE_TITLE = 'Minecraft';
+  var MINECRAFT_PE_THUMBNAIL = '/assets/Minecraft(eaglercraft)thumbnail.jpg';
+  var MINECRAFT_PE_ICON = '/assets/minecraft(eaglercraft)logo.png';
+  var MINECRAFT_SELECTION_IMAGE = '/assets/Minecraft(eaglercraft)selection.png';
+  var MINECRAFT_BASE_RELEASE_URL = 'https://github.com/Redev325/Neo/releases/tag/Eaglercraft';
   var VS_REWRITE_TITLE = 'Vs. Rewrite';
   var VS_REWRITE_THUMBNAIL = '/assets/VsRewriteRound2Banner.webp';
   var VS_REWRITE_ICON = '/assets/VsRewritelogo.png';
@@ -117,7 +119,7 @@
     if (base === SIXTH_TITLE.toLowerCase() || base === 'placeholder 006') return 'tricky-clowned-out';
     if (base === 'placeholder 008' || base === 'fnf bloodbath') return 'bloodbath';
     if (base === 'placeholder 009' || base === CUPHEAD_TITLE.toLowerCase()) return 'cuphead';
-    if (base === 'placeholder 010' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pocket edition') return 'minecraft-pe';
+    if (base === 'placeholder 010' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pocket edition' || base === 'minecraft pe' || base === 'minecraft (eaglercraft)' || base === 'eaglercraft') return 'minecraft-pe';
     if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
     if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
@@ -590,7 +592,7 @@
       for (var mct = 0; mct < minecraftTextNodes.length; mct++) {
         var minecraftText = exactText(minecraftTextNodes[mct]);
         if (/^Placeholder\s*010(?:\s*[—–-]\s*featured\s+game)?$/i.test(minecraftText)) {
-          minecraftTextNodes[mct].textContent = 'Minecraft Pocket Edition';
+          minecraftTextNodes[mct].textContent = 'Minecraft';
         }
       }
     }
@@ -1246,9 +1248,9 @@
         title: 'Cuphead'
       },
       'minecraft-pe': {
-        url: '/game/Minecraft%20Pocket%20Edition.html',
-        filename: 'Minecraft Pocket Edition.html',
-        title: 'Minecraft PE'
+        url: MINECRAFT_BASE_RELEASE_URL,
+        filename: 'Minecraft Eaglercraft 26.2.html',
+        title: MINECRAFT_PE_TITLE
       },
       'vs-rewrite': {
         url: '/game/VS%20Rewrite_%20ROUND%202.html',
@@ -2492,34 +2494,160 @@
     }
   }
 
-  function embedMinecraftPE(root, stage) {
-    if (!root || !stage || getSelectedGame() !== 'minecraft-pe') return;
+  function setupMinecraftSelection(stage) {
+    if (!stage || getSelectedGame() !== 'minecraft-pe') return;
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
     stage.style.overflow = 'hidden';
-    stage.style.background = '#000';
+    stage.style.backgroundColor = '#000';
+    stage.style.backgroundImage = 'url("' + MINECRAFT_SELECTION_IMAGE + '?v=20261211")';
+    stage.style.backgroundRepeat = 'no-repeat';
+    stage.style.backgroundPosition = 'center center';
+    stage.style.backgroundSize = 'contain';
 
-    var iframe = stage.querySelector('#neo-minecraft-pe-game');
-    if (!iframe) {
-      iframe = document.createElement('iframe');
-      iframe.id = 'neo-minecraft-pe-game';
-      iframe.src = '/game/Minecraft%20Pocket%20Edition.html';
-      iframe.title = MINECRAFT_PE_TITLE;
-      iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
-      iframe.setAttribute('allowfullscreen', '');
-      iframe.setAttribute('playsinline', '');
-      iframe.setAttribute('scrolling', 'no');
-      iframe.style.position = 'absolute';
-      iframe.style.inset = '0';
-      iframe.style.width = '100%';
-      iframe.style.height = '100%';
-      iframe.style.border = '0';
-      iframe.style.margin = '0';
-      iframe.style.padding = '0';
-      iframe.style.display = 'block';
-      iframe.style.background = '#000';
-      iframe.style.zIndex = '1';
-      stage.appendChild(iframe);
+    var runningFrame = stage.querySelector('#neo-minecraft-eaglerforge-game');
+    if (runningFrame) {
+      runningFrame.style.display = 'block';
+      runningFrame.style.visibility = 'visible';
+      return;
     }
+
+    var shell = stage.querySelector('#neo-minecraft-selection-buttons');
+    if (!shell) {
+      shell = document.createElement('div');
+      shell.id = 'neo-minecraft-selection-buttons';
+      shell.style.position = 'absolute';
+      shell.style.inset = '0';
+      shell.style.pointerEvents = 'none';
+      shell.style.zIndex = '12';
+      shell.style.overflow = 'hidden';
+      stage.appendChild(shell);
+
+      function createMinecraftChoice(id, label, box, action) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.id = id;
+        button.className = 'neo-minecraft-choice-button';
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.style.position = 'absolute';
+        button.style.boxSizing = 'border-box';
+        button.style.padding = '0';
+        button.style.margin = '0';
+        button.style.border = '0';
+        button.style.outline = '0';
+        button.style.background = 'transparent';
+        button.style.cursor = 'pointer';
+        button.style.pointerEvents = 'auto';
+        button.style.overflow = 'hidden';
+        button.style.borderRadius = '999px';
+        button.style.transformOrigin = 'center center';
+        button.style.transition = 'transform .14s ease, filter .14s ease';
+        button.dataset.srcX = String(box.x);
+        button.dataset.srcY = String(box.y);
+        button.dataset.srcW = String(box.w);
+        button.dataset.srcH = String(box.h);
+
+        var image = document.createElement('img');
+        image.src = MINECRAFT_SELECTION_IMAGE + '?v=20261211';
+        image.alt = '';
+        image.draggable = false;
+        image.style.position = 'absolute';
+        image.style.maxWidth = 'none';
+        image.style.pointerEvents = 'none';
+        image.style.userSelect = 'none';
+        image.style.display = 'block';
+        button.appendChild(image);
+
+        button.addEventListener('mouseenter', function () {
+          this.style.transform = 'scale(1.025)';
+          image.style.filter = 'brightness(1.22) saturate(1.18) drop-shadow(0 0 12px rgba(255,35,35,.85))';
+        });
+        button.addEventListener('mouseleave', function () {
+          this.style.transform = 'scale(1)';
+          image.style.filter = 'none';
+        });
+        button.addEventListener('mousedown', function (event) {
+          if (event.button !== 0) return;
+          this.style.transform = 'scale(.985)';
+        });
+        button.addEventListener('mouseup', function () {
+          this.style.transform = 'scale(1.025)';
+        });
+        button.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          action(stage, shell);
+        });
+        shell.appendChild(button);
+      }
+
+      // The supplied selection image is 1095 x 615. Left = base game;
+      // right = the mod-installer build.
+      createMinecraftChoice('neo-minecraft-base-choice', 'Minecraft — Eaglercraft 26.2 (Base Game)', {
+        x: 112, y: 263, w: 335, h: 125
+      }, function () {
+        window.open(MINECRAFT_BASE_RELEASE_URL, '_blank', 'noopener,noreferrer');
+      });
+      createMinecraftChoice('neo-minecraft-mods-choice', 'Minecraft — EaglerForge Mods', {
+        x: 653, y: 263, w: 325, h: 125
+      }, function (targetStage, selectionShell) {
+        selectionShell.style.display = 'none';
+        selectionShell.style.visibility = 'hidden';
+        selectionShell.style.pointerEvents = 'none';
+        targetStage.style.backgroundImage = 'none';
+        var iframe = targetStage.querySelector('#neo-minecraft-eaglerforge-game');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'neo-minecraft-eaglerforge-game';
+          iframe.title = 'Minecraft — EaglerForge Mods';
+          iframe.src = '/game/cleaglerforge.html';
+          iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('playsinline', '');
+          iframe.setAttribute('scrolling', 'no');
+          iframe.style.position = 'absolute';
+          iframe.style.inset = '0';
+          iframe.style.width = '100%';
+          iframe.style.height = '100%';
+          iframe.style.border = '0';
+          iframe.style.margin = '0';
+          iframe.style.padding = '0';
+          iframe.style.display = 'block';
+          iframe.style.background = '#000';
+          iframe.style.zIndex = '20';
+          targetStage.appendChild(iframe);
+        }
+      });
+    }
+
+    var stageRect = stage.getBoundingClientRect();
+    if (stageRect.width <= 0 || stageRect.height <= 0) return;
+    var sourceW = 1095, sourceH = 615;
+    var scale = Math.min(stageRect.width / sourceW, stageRect.height / sourceH);
+    var displayedW = sourceW * scale;
+    var displayedH = sourceH * scale;
+    var offsetX = (stageRect.width - displayedW) / 2;
+    var offsetY = (stageRect.height - displayedH) / 2;
+    var buttons = shell.querySelectorAll('.neo-minecraft-choice-button');
+    for (var i = 0; i < buttons.length; i++) {
+      var button = buttons[i];
+      var x = Number(button.dataset.srcX);
+      var y = Number(button.dataset.srcY);
+      var w = Number(button.dataset.srcW);
+      var h = Number(button.dataset.srcH);
+      button.style.left = (offsetX + x * scale) + 'px';
+      button.style.top = (offsetY + y * scale) + 'px';
+      button.style.width = (w * scale) + 'px';
+      button.style.height = (h * scale) + 'px';
+      var image = button.querySelector('img');
+      image.style.width = displayedW + 'px';
+      image.style.height = displayedH + 'px';
+      image.style.left = (-x * scale) + 'px';
+      image.style.top = (-y * scale) + 'px';
+    }
+    shell.style.display = 'block';
+    shell.style.visibility = 'visible';
+    shell.style.pointerEvents = 'auto';
   }
 
   function embedVsRewrite(root, stage) {
@@ -2906,7 +3034,7 @@
     if (selectedGame === 'suggestions') embedSuggestionsForm(root, parts.stage);
     if (selectedGame === 'bloodbath') setupBloodbathSelection(parts.stage);
     if (selectedGame === 'cuphead') embedCuphead(root, parts.stage);
-    if (selectedGame === 'minecraft-pe') embedMinecraftPE(root, parts.stage);
+    if (selectedGame === 'minecraft-pe') setupMinecraftSelection(parts.stage);
     if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
     if (selectedGame === 'vs-fleetway') embedVsFleetway(root, parts.stage);
     if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
