@@ -87,6 +87,9 @@
     :root{--neo-frame-reserve:210px}
     .neo-browser-frame-wrap{height:min(calc(100vh - var(--neo-frame-reserve)),820px)!important;max-height:calc(100vh - var(--neo-frame-reserve))!important;min-height:320px!important}
 
+    /* Remove the Browser navigation button from Neo. */
+    a[href="/Browser"] { display: none !important; }
+
     html:not([data-neo-page="Browser"]) a[href="/Browser"] svg,
     html:not([data-neo-page="Browser"]) a[href="/Browser"] svg * {
       color: rgb(166, 166, 166) !important;
