@@ -1,6 +1,6 @@
 name: Remove legacy public backend from Git history
 
-on:
+'on':
   workflow_dispatch:
     inputs:
       confirmation:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   rewrite-history:
-    if: ${{ inputs.confirmation == 'REMOVE-OLD-PROXY-HISTORY' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation == 'REMOVE-OLD-PROXY-HISTORY' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out all branches and tags
@@ -89,8 +89,8 @@ function sendIndexWithCardOverride(req, res, next) {
     if (err) return next(err);
     const scripts = '<script src="/explore-card-override.js?v=174"></script>';
     let injected = html
-      .replace(/<script[^>]+explore-card-override\.js[^>]*><\/script>/gi, "");
-    injected = injected.replace(/<\/body>/i, scripts + "</body>");
+      .replace(/<script[^>]+explore-card-override\.js[^>]*><\\/script>/gi, "");
+    injected = injected.replace(/<\\/body>/i, scripts + "</body>");
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.type("html").send(injected);
   });
@@ -103,7 +103,7 @@ const staticRoot = __dirname;
 app.use(express.static(staticRoot, {
   setHeaders(res, filePath) {
     if (path.basename(filePath) === "index.html") res.setHeader("Cache-Control", "no-cache");
-    else if (/\.(js|css|webp|png|woff2|svg)$/i.test(filePath)) {
+    else if (/\\.(js|css|webp|png|woff2|svg)$/i.test(filePath)) {
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     }
   }
