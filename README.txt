@@ -1,12 +1,7 @@
-Neo Browser update – adds a Browser page and removes the Home page search bar.
+Neo Browser update
 
-Changes:
-- Added a Browser button to the sidebar.
-- Added /Browser with a moving futuristic energy/particle background.
-- Added Search or enter URL controls with back/forward/home buttons.
-- Added an iframe viewer for URLs that permit embedding.
-- Removed the Home page search bar.
+The public repository contains Neo's frontend and static assets. External website requests and search handling are provided by the private Base44 backend.
 
-Note: An iframe browser is not a full proxy. Many external sites block iframe embedding. A server-side proxy requires server hosting/function support and appropriate access controls.
+The public Node server, when used, serves static frontend files only. It does not implement the remote-content proxy.
 
-Search terms use DuckDuckGo HTML results; direct URLs use the Vercel proxy.
+The browser client remains public because it runs in each visitor's browser. Backend implementation and credentials must stay server-side.
