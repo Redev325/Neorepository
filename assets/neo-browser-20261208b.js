@@ -395,9 +395,8 @@ function neoBrowserPage(){
  const go=f=>{const h=f.trim();if(!h)return;
 if(!/^https?:\/\//i.test(h)&&!(h.includes(".")&&!h.includes(" "))){
   const q=encodeURIComponent(h);
-  const searchUrl=`https://www.bing.com/search?q=${q}`;
-  window.open(searchUrl,"_blank","noopener,noreferrer");
-  return;
+  const m=`https://www.bing.com/search?q=${q}`;
+  s(m);l(v=>{const x=v.slice(0,c+1);return[...x,m]}),u(v=>v+1);return;
 }
 let m=/^https?:\/\//i.test(h)?h:"https://"+h;
 if(openGitHubExternally(m))return;
