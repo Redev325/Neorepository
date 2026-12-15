@@ -1,18 +1,21 @@
-name: Check static Neo browser
+name: Check Neo direct browser
 
 on:
   push:
     branches:
-      - static-only-devs-surf
+      - main
     paths:
-      - "browser-enhancer.js"
+      - "assets/neo-browser-20261208b.js"
       - "index.html"
-      - ".github/workflows/check-static-browser.yml"
+      - "404.html"
       - "server.js"
+      - "api/search.js"
+      - "package.json"
+      - ".github/workflows/check-static-browser.yml"
   workflow_dispatch:
 
 jobs:
-  static-browser-check:
+  direct-browser-check:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -20,17 +23,23 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Check browser helper syntax
-        run: node --check browser-enhancer.js
-      - name: Confirm Neo Browser uses its native in-page navigation
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Confirm browser has no proxy routing
+        shell: bash
         run: |
-          if grep -q 'browser-enhancer.js' index.html; then
-            echo "The index page is still loading the browser navigation override"
+          proxy_path="/api/pro"
+          proxy_path="${proxy_path}xy"
+          if grep -Fq "$proxy_path" assets/neo-browser-20261208b.js index.html 404.html server.js; then
+            echo "Unexpected proxy route reference remains"
             exit 1
           fi
-          if grep -q 'src="/browser-enhancer.js' server.js; then
-            echo "The server is still injecting the browser navigation override"
+          if grep -Fq "NEO_PROXY_ORIGIN" assets/neo-browser-20261208b.js index.html 404.html; then
+            echo "Unexpected proxy-origin configuration remains"
             exit 1
           fi
-          grep -q 'explore-card-override.js?v=174' index.html
+          if grep -Fq "proxy-config.js" index.html 404.html; then
+            echo "Unexpected proxy configuration script remains"
+            exit 1
+          fi
