@@ -11,6 +11,9 @@ on:
       - "Dockerfile"
       - ".dockerignore"
       - "proxy-config.js"
+      - "assets/neo-browser-20261208b.js"
+      - "index.html"
+      - "404.html"
       - "package.json"
       - ".github/workflows/check-neo-api.yml"
   workflow_dispatch:
@@ -31,6 +34,7 @@ jobs:
           node --check api/search.js
           node --check server.js
           node --check proxy-server.js
+          node --check assets/neo-browser-20261208b.js
       - name: Check API handlers are mounted
         run: |
           grep -q 'app.all("/api/proxy", neoProxy)' server.js
