@@ -7,20 +7,20 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
 
 const APP_ID = "6a83d89cecbce69b361331b1";
-const BASE44_ORIGIN = "https://neowebsite.base44.app";
+const neoProxy = require("./api/proxy");
+const neoSearch = require("./api/search");
 
-app.get("/api/search", (req, res) => {
-  const q = typeof req.query?.q === "string" ? req.query.q.trim().slice(0, 499) : "";
-  if (!q) return res.status(400).send("Missing ?q=");
-  return res.redirect(302, BASE44_ORIGIN + "/functions/neosearch?q=" + encodeURIComponent(q));
-});
+// Independent Neo endpoints. The proxy only serves the approved host list
+// in api/proxy.js; it does not forward visitor cookies or credentials.
+app.all("/api/proxy", neoProxy);
+app.get("/api/search", neoSearch);
 
 app.get("/results", (req, res, next) => {
   const q = typeof req.query?.search_query === "string" ? req.query.search_query.trim() : "";
   const referer = String(req.headers.referer || "");
   if (!q || !/youtube\.com/i.test(referer)) return next();
   const target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
-  return res.redirect(307, BASE44_ORIGIN + "/functions/neoProxy?url=" + encodeURIComponent(target));
+  return res.redirect(307, "/api/proxy?url=" + encodeURIComponent(target));
 });
 
 app.get("/api/public/prod/public-settings/by-id/:id", (req, res) =>
