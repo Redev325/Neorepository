@@ -1,2 +1,2 @@
-// Set this to the public HTTPS origin after the proxy service is deployed.
-window.NEO_PROXY_ORIGIN = window.NEO_PROXY_ORIGIN || "";
+// Public endpoint for the Neo Browser proxy. No credentials belong in this file.
+window.NEO_PROXY_ORIGIN = "https://xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy";
