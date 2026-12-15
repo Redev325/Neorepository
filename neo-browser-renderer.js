@@ -3,6 +3,19 @@
 
   const FUNCTION_URL = "https://xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy";
   const FRAME_SELECTOR = "iframe.neo-browser-frame";
+  const ALLOWED_HOSTS = new Set([
+    "trickyclownedout.from-mm.dev",
+    "southparkbloodbath.runs-at.dev",
+    "spanishbloodbath.from-mm.dev",
+    "impostorlegacy.from-mm.dev",
+    "indrifnf.from-mm.dev",
+    "sonicexeunnofficial.nxtdev.xyz",
+    "sonicexerealrestored.devs.surf",
+    "vssonicrestored.devs.surf",
+    "accelerant.nxtdev.xyz",
+    "www.bing.com",
+    "www.youtube.com"
+  ]);
   const FRAME_SANDBOX = [
     "allow-scripts",
     "allow-forms",
@@ -23,13 +36,15 @@
 
   function insertBase(html, targetUrl) {
     const baseTag = '<base href="' + escapeAttribute(targetUrl) + '" target="_self">';
+    const navigationScript = "<scr" + "ipt>(function(){document.addEventListener('click',function(event){var link=event.target&&event.target.closest?event.target.closest('a[href]'):null;if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;var address=link.href;if(!address)return;event.preventDefault();parent.postMessage({type:'neo-browser-navigate',url:address},'*');},true);})();</scr" + "ipt>";
+    const injected = baseTag + navigationScript;
     if (/<head\b[^>]*>/i.test(html)) {
-      return html.replace(/<head\b[^>]*>/i, (head) => head + baseTag);
+      return html.replace(/<head\b[^>]*>/i, (head) => head + injected);
     }
     if (/<html\b[^>]*>/i.test(html)) {
-      return html.replace(/<html\b[^>]*>/i, (tag) => tag + "<head>" + baseTag + "</head>");
+      return html.replace(/<html\b[^>]*>/i, (tag) => tag + "<head>" + injected + "</head>");
     }
-    return "<!doctype html><html><head>" + baseTag + "</head><body>" + html + "</body></html>";
+    return "<!doctype html><html><head>" + injected + "</head><body>" + html + "</body></html>";
   }
 
   function errorDocument(message, targetUrl) {
@@ -93,6 +108,28 @@
       frame.srcdoc = errorDocument(message, targetUrl);
     }
   }
+
+  function handleNavigation(event) {
+    const data = event.data;
+    if (!data || data.type !== "neo-browser-navigate" || typeof data.url !== "string") return;
+
+    const frame = Array.from(document.querySelectorAll(FRAME_SELECTOR))
+      .find((candidate) => candidate.contentWindow === event.source);
+    if (!frame) return;
+
+    try {
+      const target = new URL(data.url);
+      if (target.protocol !== "https:" || target.username || target.password) return;
+      if (target.port && target.port !== "443") return;
+      if (!ALLOWED_HOSTS.has(target.hostname.toLowerCase())) return;
+      target.hash = "";
+      renderFrame(frame, FUNCTION_URL + "?url=" + encodeURIComponent(target.href));
+    } catch {
+      // Invalid page addresses are ignored.
+    }
+  }
+
+  window.addEventListener("message", handleNavigation);
 
   function inspect(node) {
     if (!node || node.nodeType !== 1) return;
