@@ -64,7 +64,7 @@ app.get("/api/search", (req, res) => {
 app.get("/results", (req, res, next) => {
   const q = typeof req.query?.search_query === "string" ? req.query.search_query.trim() : "";
   const referer = String(req.headers.referer || "");
-  if (!q || !/youtube\\.com/i.test(referer)) return next();
+  if (!q || !/youtube\.com/i.test(referer)) return next();
   const target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
   return res.redirect(307, BASE44_ORIGIN + "/functions/neoProxy?url=" + encodeURIComponent(target));
 });
@@ -89,8 +89,8 @@ function sendIndexWithCardOverride(req, res, next) {
     if (err) return next(err);
     const scripts = '<script src="/explore-card-override.js?v=174"></script>';
     let injected = html
-      .replace(/<script[^>]+explore-card-override\\.js[^>]*><\\/script>/gi, "");
-    injected = injected.replace(/<\\/body>/i, scripts + "</body>");
+      .replace(/<script[^>]+explore-card-override\.js[^>]*><\/script>/gi, "");
+    injected = injected.replace(/<\/body>/i, scripts + "</body>");
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.type("html").send(injected);
   });
@@ -103,7 +103,7 @@ const staticRoot = __dirname;
 app.use(express.static(staticRoot, {
   setHeaders(res, filePath) {
     if (path.basename(filePath) === "index.html") res.setHeader("Cache-Control", "no-cache");
-    else if (/\\.(js|css|webp|png|woff2|svg)$/i.test(filePath)) {
+    else if (/\.(js|css|webp|png|woff2|svg)$/i.test(filePath)) {
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     }
   }
