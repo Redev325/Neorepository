@@ -48,10 +48,15 @@ jobs:
 
             const fragments = [];
             for (let i = 0; i < urls.length; i++) {
-              const response = await fetch(urls[i], {
-                signal: AbortSignal.timeout(120000),
-                headers: { "User-Agent": "Neo-MinecraftMods-Bundle/1.0" }
-              });
+              let response;
+              try {
+                response = await fetch(urls[i], {
+                  signal: AbortSignal.timeout(120000),
+                  headers: { "User-Agent": "Neo-MinecraftMods-Bundle/1.0" }
+                });
+              } catch {
+                throw new Error(`Fragment ${i + 1} could not be downloaded.`);
+              }
 
               if (!response.ok) {
                 throw new Error(`Fragment ${i + 1} returned HTTP ${response.status}.`);
