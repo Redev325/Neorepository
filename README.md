@@ -1,30 +1,30 @@
 # Neo
 
-## Browser navigation
+## Browser and API
 
-Neo's public repository contains the browser frontend and static assets. The client-side browser keeps navigation inside Neo's in-page viewer.
+Neo's repository contains the public frontend and static assets. The independent API handlers are in `api/`:
 
-External page requests are sent to the private Base44 backend configured by the frontend. The backend implementation is maintained in the Base44 app, not in this repository. The browser's search entry point is also routed to Base44.
+- `api/proxy.js` provides a limited reverse-proxy endpoint for explicitly approved Neo destinations.
+- `api/search.js` routes Neo's own site search to `/Explore?q=...`.
+- `server.js` mounts both endpoints when the project runs on Node.js.
 
-Some websites may still refuse proxy access or require authentication, WebSockets, service workers, or browser features that an iframe or remote-page viewer cannot fully support. Neo does not bypass sign-in requirements, network restrictions, or a site's access rules.
+The proxy is not an unrestricted public relay. Its default approved destinations are the Neo game hosts listed in `api/proxy.js` plus the configured search/video entry hosts. Additional exact hostnames can be added through the server-side `NEO_PROXY_ALLOWED_HOSTS` environment variable (comma-separated). Redirects are checked against the same allowlist. Private-network destinations are rejected. The handler supports GET and HEAD only and does not forward visitor cookies, authorization headers, or other credentials.
 
-## Cursor
+Neo preserves upstream security headers such as Content-Security-Policy and X-Frame-Options. Some sites may still refuse to display in an iframe, require authentication, or depend on WebSockets, service workers, or unsupported browser features. Neo does not bypass sign-in requirements, network restrictions, or a site's access rules.
+
+## Hosting requirement
+
+GitHub Pages only serves static files; it does not execute `api/*.js` or `server.js`. The API files are now present and the Node server can run them, but they will not be live at `neo.pntr.dev` until the domain is connected to a compatible Node.js or serverless runtime. The current CNAME/GitHub Pages setup has not been changed, and no new hosting provider or DNS record has been configured.
+
+For a separate API hostname, set `NEO_PROXY_PUBLIC_ORIGIN` to that API's HTTPS origin and `NEO_BROWSER_ORIGINS` to the exact Neo website origin(s). Keep these settings server-side. The browser frontend should only be switched to the new endpoint after the runtime and DNS route are live.
+
+## Cursor and game viewer
 
 The existing Neo cursor effects remain part of the parent website. The browser iframe retains the permissions required for fullscreen, autoplay, gamepad, and pointer-lock where the destination site supports them.
 
-## Notes
-
-The old public Node proxy handlers have been removed. The optional Node server in this repository serves the static frontend and routes the legacy search entry point to Base44; it does not fetch remote pages itself.
-
-The browser client is necessarily public because it runs in visitors' browsers. Do not put backend implementation details, credentials, or private secrets in client-side files.
-
-## Search and navigation
-
-Plain-text searches and typed URLs are loaded inside Neo's in-page browser. No automatic external-tab opening is used by the Neo Browser address bar.
-
 ## Performance
 
-External page fetching, response rewriting, and caching are handled by the private Base44 backend.
+The proxy applies short timeouts, response-size limits, and no-store caching. Sites may still enforce their own security and access rules.
 
 ## Text Randomizer
 
