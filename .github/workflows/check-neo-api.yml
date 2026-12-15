@@ -1,0 +1,34 @@
+name: Check Neo API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+      - "server.js"
+      - "package.json"
+      - ".github/workflows/check-neo-api.yml"
+  workflow_dispatch:
+
+jobs:
+  node-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check API and server syntax
+        run: |
+          node --check api/proxy.js
+          node --check api/search.js
+          node --check server.js
+      - name: Check API handlers are mounted
+        run: |
+          grep -q 'app.all("/api/proxy", neoProxy)' server.js
+          grep -q 'app.get("/api/search", neoSearch)' server.js
+          test -f api/proxy.js
+          test -f api/search.js
