@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check api/proxy.js && node --check api/search.js && node --check server.js"
+    "check": "node --check api/proxy.js && node --check api/search.js && node --check server.js",
+    "start:proxy": "node proxy-server.js"
   },
   "engines": {
     "node": "24.x"
