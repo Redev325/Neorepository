@@ -2638,7 +2638,7 @@
       }, function () {
         window.open(EAGLERCRAFT_BASE_RELEASE_URL, '_blank', 'noopener,noreferrer');
       });
-      createMinecraftChoice('neo-minecraft-mods-choice', 'Minecraft — EaglerForge Mods', {
+      createMinecraftChoice('neo-minecraft-mods-choice', 'Eaglercraft (Minecraft) with mod installer', {
         x: 653, y: 263, w: 325, h: 125
       }, function (targetStage, selectionShell) {
         selectionShell.style.display = 'none';
@@ -2649,8 +2649,8 @@
         if (!iframe) {
           iframe = document.createElement('iframe');
           iframe.id = 'neo-minecraft-eaglerforge-game';
-          iframe.title = 'Minecraft — EaglerForge Mods';
-          iframe.src = '/game/cleaglerforge.html';
+          iframe.title = 'Eaglercraft (Minecraft) with mod installer';
+          iframe.src = '/game/Minecraftmods.html';
           iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
           iframe.setAttribute('allowfullscreen', '');
           iframe.setAttribute('playsinline', '');
