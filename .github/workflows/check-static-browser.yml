@@ -43,3 +43,4 @@ jobs:
           grep -Fq 'request.method !== "GET"' supabase/functions/neo-proxy/index.ts
           grep -Fq 'allow-scripts' neo-browser-renderer.js
           grep -Fq 'frame.srcdoc = insertBase(source, targetUrl)' neo-browser-renderer.js
+          grep -Fq 'neo-browser-navigate' neo-browser-renderer.js
