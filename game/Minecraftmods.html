@@ -10,15 +10,13 @@
 <body>
   <script>
     async function run() {
+      // Encoded fragment locations keep raw CDN addresses out of the HTML source.
       const urls = [
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/PineTools.com_files/cleaglerforge.html.part1",
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/PineTools.com_files/cleaglerforge.html.part2",
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/PineTools.com_files/cleaglerforge.html.part3",
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/PineTools.com_files/cleaglerforge.html.part4"
-       
-        
-
-      ];
+        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQx",
+        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQy",
+        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQz",
+        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQ0"
+      ].map(value => atob(value));
       let fullHtml = "";
       for (const u of urls) {
         const res = await fetch(u);
