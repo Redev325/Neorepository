@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "assets/neo-browser-20261208b.js"
+      - "explore-card-override.js"
+      - "explore-card-override-mario-logo-20261210.js"
       - "index.html"
       - "404.html"
       - "server.js"
@@ -25,7 +27,10 @@ jobs:
         with:
           node-version: 24
       - name: Check JavaScript syntax
-        run: npm run check
+        run: |
+          npm run check
+          node --check explore-card-override-mario-logo-20261210.js
+          node --check explore-card-override.js
       - name: Confirm browser has no proxy routing
         shell: bash
         run: |
@@ -33,6 +38,15 @@ jobs:
           proxy_path="${proxy_path}xy"
           if grep -Fq "$proxy_path" assets/neo-browser-20261208b.js index.html 404.html server.js; then
             echo "Unexpected proxy route reference remains"
+            exit 1
+          fi
+
+          grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
+          grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override.js
+          grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
+          grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override.js
+          if grep -Fq "releases/tag/Eaglercraft" explore-card-override-mario-logo-20261210.js explore-card-override.js; then
+            echo "Minecraft base button must not open the GitHub release page"
             exit 1
           fi
           if grep -Fq "NEO_PROXY_ORIGIN" assets/neo-browser-20261208b.js index.html 404.html; then
