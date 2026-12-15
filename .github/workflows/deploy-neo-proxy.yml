@@ -1,6 +1,11 @@
 name: Deploy Neo Browser proxy
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/neo-proxy/**"
+      - ".github/workflows/deploy-neo-proxy.yml"
   workflow_dispatch:
 
 jobs:
