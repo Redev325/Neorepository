@@ -1,34 +1,35 @@
-<!-- shxyder -->
-<!-- ugs file -->
-
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>eaglercraft mod launcher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Mods</title>
 </head>
 <body>
   <script>
     async function run() {
-      // Encoded fragment locations keep raw CDN addresses out of the HTML source.
-      const urls = [
-        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQx",
-        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQy",
-        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQz",
-        "aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NoYXlkZXJyci9lYWdsZXJjcmFmdEBtYWluL1BpbmVUb29scy5jb21fZmlsZXMvY2xlYWdsZXJmb3JnZS5odG1sLnBhcnQ0"
-      ].map(value => atob(value));
-      let fullHtml = "";
-      for (const u of urls) {
-        const res = await fetch(u);
-        fullHtml += await res.text();
+      const response = await fetch("./Minecraftmods.bundle.html", {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Minecraft mods game bundle could not be loaded (HTTP " + response.status + ").");
       }
-    console.log('if ur on a blank screen waiting for a bit just keep waiting it takes a while')
+
+      const fullHtml = await response.text();
+      if (!fullHtml || fullHtml.length < 1000) {
+        throw new Error("Minecraft mods game bundle is empty or incomplete.");
+      }
+
       document.open();
       document.write(fullHtml);
       document.close();
     }
 
-     run();
+    run().catch(function (error) {
+      console.error("Minecraft mods launcher:", error);
+      document.body.textContent = "Minecraft mods could not load. Please refresh and try again.";
+    });
   </script>
 </body>
 </html>
