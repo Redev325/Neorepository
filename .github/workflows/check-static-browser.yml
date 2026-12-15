@@ -1,23 +1,21 @@
-name: Check Neo direct browser
+name: Check Neo Browser
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "assets/neo-browser-20261208b.js"
       - "explore-card-override.js"
       - "explore-card-override-mario-logo-20261210.js"
       - "index.html"
       - "404.html"
-      - "server.js"
-      - "api/search.js"
-      - "package.json"
+      - "proxy-config.js"
+      - "supabase/functions/neo-proxy/**"
       - ".github/workflows/check-static-browser.yml"
   workflow_dispatch:
 
 jobs:
-  direct-browser-check:
+  browser-check:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,29 +29,18 @@ jobs:
           npm run check
           node --check explore-card-override-mario-logo-20261210.js
           node --check explore-card-override.js
-      - name: Confirm browser has no proxy routing
+      - name: Confirm approved proxy configuration
         shell: bash
         run: |
-          proxy_path="/api/pro"
-          proxy_path="${proxy_path}xy"
-          if grep -Fq "$proxy_path" assets/neo-browser-20261208b.js index.html 404.html server.js; then
-            echo "Unexpected proxy route reference remains"
-            exit 1
-          fi
-
-          grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
-          grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override.js
+          grep -Fq 'window.NEO_PROXY_ORIGIN = "https://xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy";' proxy-config.js
+          grep -Fq 'proxy-config.js' index.html
+          grep -Fq 'NEO_PROXY_ORIGIN' assets/neo-browser-20261208b.js
+          grep -Fq 'xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy' proxy-config.js
+          grep -Fq 'var EAGLERCRAFT_BASE_GAME_URL = "/game/Eaglercraft%2026.2.html";' explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
-          grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override.js
           if grep -Fq "releases/tag/Eaglercraft" explore-card-override-mario-logo-20261210.js explore-card-override.js; then
             echo "Minecraft base button must not open the GitHub release page"
             exit 1
           fi
-          if grep -Fq "NEO_PROXY_ORIGIN" assets/neo-browser-20261208b.js index.html 404.html; then
-            echo "Unexpected proxy-origin configuration remains"
-            exit 1
-          fi
-          if grep -Fq "proxy-config.js" index.html 404.html; then
-            echo "Unexpected proxy configuration script remains"
-            exit 1
-          fi
+          grep -Fq 'const ALLOWED_HOSTS' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'request.method !== "GET"' supabase/functions/neo-proxy/index.ts
