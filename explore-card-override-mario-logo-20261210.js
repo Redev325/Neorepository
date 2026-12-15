@@ -2558,6 +2558,8 @@
     if (runningFrame) {
       runningFrame.style.display = 'block';
       runningFrame.style.visibility = 'visible';
+      runningFrame.style.pointerEvents = 'auto';
+      runningFrame.style.zIndex = '20';
       return;
     }
 
@@ -2651,6 +2653,8 @@
           iframe.id = 'neo-minecraft-eaglerforge-game';
           iframe.title = 'Eaglercraft (Minecraft) with mod installer';
           iframe.src = '/game/Minecraftmods.html';
+          iframe.loading = 'eager';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
           iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
           iframe.setAttribute('allowfullscreen', '');
           iframe.setAttribute('playsinline', '');
@@ -2663,6 +2667,8 @@
           iframe.style.margin = '0';
           iframe.style.padding = '0';
           iframe.style.display = 'block';
+          iframe.style.visibility = 'visible';
+          iframe.style.pointerEvents = 'auto';
           iframe.style.background = '#000';
           iframe.style.zIndex = '20';
           targetStage.appendChild(iframe);
