@@ -16,7 +16,7 @@ Neo preserves upstream security headers such as Content-Security-Policy and X-Fr
 
 GitHub Pages only serves static files; it does not execute `api/*.js` or `server.js`. The API files are now present and the Node server can run them, but they will not be live at `neo.pntr.dev` until the domain is connected to a compatible Node.js or serverless runtime. The current CNAME/GitHub Pages setup has not been changed, and no new hosting provider or DNS record has been configured.
 
-For a separate API hostname, set `NEO_PROXY_PUBLIC_ORIGIN` to that API's HTTPS origin and `NEO_BROWSER_ORIGINS` to the exact Neo website origin(s). Keep these settings server-side. The browser frontend should only be switched to the new endpoint after the runtime and DNS route are live.
+For a separate API hostname, set `NEO_PROXY_PUBLIC_ORIGIN` to that API's HTTPS origin and `NEO_BROWSER_ORIGINS` to the exact Neo website origin(s). Keep these settings server-side. The browser frontend now calls the same-origin `/api/proxy` endpoint for address-bar navigation and search results. This only works after the runtime and DNS route are live; GitHub Pages cannot execute those API handlers.
 
 ## Cursor and game viewer
 
