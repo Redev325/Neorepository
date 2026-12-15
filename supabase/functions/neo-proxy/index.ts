@@ -73,23 +73,23 @@ function proxiedUrl(raw: string, base: string): string {
 }
 
 function rewriteCss(css: string, base: string): string {
-  return css.replace(/url\\(\\s*(["']?)([^'")]+)\\1\\s*\\)/gi, (all, _quote, raw) => {
+  return css.replace(/url\(\s*(["']?)([^'")]+)\1\s*\)/gi, (all, _quote, raw) => {
     const next = proxiedUrl(raw, base);
     return next === raw ? all : 'url("' + next + '")';
   });
 }
 
 function rewriteHtml(html: string, base: string): string {
-  let output = html.replace(/<base\\b[^>]*>/gi, "");
-  output = output.replace(/<(?:a|img|script|source|video|audio|track|link|iframe|form|object|embed)\\b[^>]*>/gi, (tag) => {
-    let nextTag = tag.replace(/\\b(href|src|poster|action|data)\\s*=\\s*(["'])(.*?)\\2/gi, (all, attr, quote, raw) => {
-      if (/^<form\\b/i.test(tag) && attr.toLowerCase() === "action") return all;
+  let output = html.replace(/<base\b[^>]*>/gi, "");
+  output = output.replace(/<(?:a|img|script|source|video|audio|track|link|iframe|form|object|embed)\b[^>]*>/gi, (tag) => {
+    let nextTag = tag.replace(/\b(href|src|poster|action|data)\s*=\s*(["'])(.*?)\2/gi, (all, attr, quote, raw) => {
+      if (/^<form\b/i.test(tag) && attr.toLowerCase() === "action") return all;
       const next = proxiedUrl(raw, base);
       return next === raw ? all : attr + "=" + quote + next + quote;
     });
-    nextTag = nextTag.replace(/\\bsrcset\\s*=\\s*(["'])(.*?)\\1/gi, (all, quote, raw) => {
+    nextTag = nextTag.replace(/\bsrcset\s*=\s*(["'])(.*?)\1/gi, (all, quote, raw) => {
       const next = raw.split(",").map((part: string) => {
-        const bits = part.trim().split(/\\s+/);
+        const bits = part.trim().split(/\s+/);
         if (!bits[0]) return part;
         const mapped = proxiedUrl(bits[0], base);
         return bits.length > 1 ? mapped + " " + bits.slice(1).join(" ") : mapped;
@@ -98,7 +98,7 @@ function rewriteHtml(html: string, base: string): string {
     });
     return nextTag;
   });
-  return output.replace(/\\bstyle\\s*=\\s*(["'])(.*?)\\1/gi, (all, quote, css) =>
+  return output.replace(/\bstyle\s*=\s*(["'])(.*?)\1/gi, (all, quote, css) =>
     "style=" + quote + rewriteCss(css, base) + quote
   );
 }
@@ -171,7 +171,7 @@ Deno.serve(async (request: Request) => {
 
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const range = request.headers.get("range") || "";
-      const safeRange = /^bytes=\\d*-\\d*$/.test(range) ? range : "";
+      const safeRange = /^bytes=\d*-\d*$/.test(range) ? range : "";
 
       // Do not forward cookies, authorization, referrers, user-agent, or locale headers.
       upstream = await fetch(current.toString(), {
@@ -188,10 +188,12 @@ Deno.serve(async (request: Request) => {
       const location = upstream.headers.get("location");
       if (!location) break;
       if (hop === MAX_REDIRECTS) {
+        await upstream.body?.cancel().catch(() => {});
         return textResponse(502, "Too many redirects.", origin);
       }
       const next = targetUrl(location, current.toString());
       if (!next) {
+        await upstream.body?.cancel().catch(() => {});
         return textResponse(403, "Redirect outside Neo's approved HTTPS host list.", origin);
       }
       await upstream.body?.cancel().catch(() => {});
