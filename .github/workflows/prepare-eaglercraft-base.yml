@@ -1,0 +1,52 @@
+name: Prepare Eaglercraft 26.2 base game
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "explore-card-override-mario-logo-20261210.js"
+      - "explore-card-override.js"
+      - ".github/workflows/prepare-eaglercraft-base.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-base-game:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Neo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download the Eaglercraft 26.2 release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p game
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --header "Accept: application/octet-stream" \
+            --output "game/Eaglercraft 26.2.html" \
+            "https://github.com/Redev325/Neorepository/releases/download/Eaglercraft/eaglercraft-26.2-single-a07aaa7656796892.html"
+          size="$(stat -c%s "game/Eaglercraft 26.2.html")"
+          echo "Downloaded game size: ${size} bytes"
+          test "$size" -gt 1000000
+          test "$size" -lt 100000000
+          grep -a -m 1 -Eiq '<!doctype html|<html' "game/Eaglercraft 26.2.html"
+
+      - name: Publish the game file to the Pages source branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "game/Eaglercraft 26.2.html"
+          if git diff --cached --quiet; then
+            echo "Eaglercraft 26.2 is already up to date."
+          else
+            git commit -m "Add Eaglercraft 26.2 base game for Neo viewer"
+            git push origin HEAD:main
+          fi
