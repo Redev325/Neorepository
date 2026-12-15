@@ -2,7 +2,7 @@
   "name": "neo-websitebrowser",
   "version": "1.0.0",
   "private": true,
-  "description": "Neo Browser - static frontend + proxy API server",
+  "description": "Neo public static frontend server; external browsing is handled by the private Base44 backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
