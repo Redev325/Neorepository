@@ -14,6 +14,10 @@ const neoSearch = require("./api/search");
 // in api/proxy.js; it does not forward visitor cookies or credentials.
 app.all("/api/proxy", neoProxy);
 app.get("/api/search", neoSearch);
+app.get("/api/health", (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, service: "neo-api" });
+});
 
 app.get("/results", (req, res, next) => {
   const q = typeof req.query?.search_query === "string" ? req.query.search_query.trim() : "";
