@@ -29,3 +29,20 @@ The proxy applies short timeouts, response-size limits, and no-store caching. Si
 ## Text Randomizer
 
 The homepage random-text feature and its settings are part of the frontend. Its wording and display preferences are controlled by the Neo site.
+
+## Separate proxy backend (GitHub source)
+
+The website remains on GitHub Pages. The proxy runs as a separate Node service built from this repository's `Dockerfile` (entry point: `proxy-server.js`). The container exposes:
+
+- `GET /api/health` — health check
+- `GET /api/proxy?url=<approved-url>` and `HEAD` — allowlisted proxy requests
+
+Set these server-side environment values on the container host:
+
+- `NEO_PROXY_PUBLIC_ORIGIN`: the exact public HTTPS origin of the proxy service (no path).
+- `NEO_BROWSER_ORIGINS`: `https://neo.pntr.dev` plus the proxy origin, comma-separated.
+- `NEO_PROXY_ALLOWED_HOSTS`: optional comma-separated additions to the built-in approved host list.
+
+After the service has a public HTTPS URL, set that exact URL in `proxy-config.js` as `window.NEO_PROXY_ORIGIN`. Until then, the browser intentionally falls back to the website origin and the live proxy route will still 404 on GitHub Pages. Do not set this to a made-up URL. The proxy is allowlisted and is not an open proxy.
+
+GitHub Actions checks the Node API and builds/tests the container. It does not itself host the running API.
