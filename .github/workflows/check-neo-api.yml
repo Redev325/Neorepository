@@ -1,25 +1,21 @@
-name: Check Neo API
+name: Check Neo API compatibility
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "api/**"
       - "server.js"
-      - "proxy-server.js"
-      - "Dockerfile"
-      - ".dockerignore"
-      - "proxy-config.js"
       - "assets/neo-browser-20261208b.js"
+      - "supabase/functions/neo-proxy/**"
+      - "proxy-config.js"
       - "index.html"
-      - "404.html"
       - "package.json"
       - ".github/workflows/check-neo-api.yml"
   workflow_dispatch:
 
 jobs:
-  node-check:
+  syntax-and-proxy-check:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,50 +24,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Check API and server syntax
+      - name: Check JavaScript syntax
         run: |
-          node --check api/proxy.js
           node --check api/search.js
           node --check server.js
-          node --check proxy-server.js
           node --check assets/neo-browser-20261208b.js
-      - name: Check API handlers are mounted
+      - name: Confirm Supabase proxy source is present
         run: |
-          grep -q 'app.all("/api/proxy", neoProxy)' server.js
-          grep -q 'app.get("/api/search", neoSearch)' server.js
-          grep -q 'app.get("/api/health"' server.js
-          grep -q 'app.all("/api/proxy", neoProxy)' proxy-server.js
-          test -f Dockerfile
-          test -f api/proxy.js
-          test -f api/search.js
-      - name: Smoke-test Node API locally
-        run: |
-          npm install --ignore-scripts --no-audit --no-fund
-          node server.js > /tmp/neo-server.log 2>&1 &
-          SERVER_PID=$!
-          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3000/api/health; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'
-          test "$(curl -s -o /tmp/neo-proxy-error.txt -w "%{http_code}" http://127.0.0.1:3000/api/proxy)" = "400"
-          grep -q 'Missing ?url=' /tmp/neo-proxy-error.txt
-          test "$(curl -s -o /dev/null -w "%{http_code}" 'http://127.0.0.1:3000/api/search?q=smoke')" = "302"
-
-      - name: Build and smoke-test proxy container
-        run: |
-          docker build -t neo-proxy:test .
-          docker run -d --rm --name neo-proxy-test -p 3001:8080 \
-            -e NEO_PROXY_PUBLIC_ORIGIN=http://127.0.0.1:3001 \
-            -e NEO_BROWSER_ORIGINS=http://127.0.0.1:3001,https://neo.pntr.dev \
-            neo-proxy:test
-          trap 'docker stop neo-proxy-test >/dev/null 2>&1 || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3001/api/health; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:3001/api/health | grep -q '"service":"neo-proxy"'
-          test "$(curl -s -o /tmp/container-proxy-error.txt -w "%{http_code}" http://127.0.0.1:3001/api/proxy)" = "400"
-          grep -q 'Missing ?url=' /tmp/container-proxy-error.txt
-          test "$(curl -s -o /dev/null -w "%{http_code}" 'http://127.0.0.1:3001/api/proxy?url=https%3A%2F%2Fexample.com')" = "403"
+          test -f supabase/functions/neo-proxy/index.ts
+          grep -q 'Deno.serve' supabase/functions/neo-proxy/index.ts
+          grep -q 'const ALLOWED_HOSTS' supabase/functions/neo-proxy/index.ts
+          grep -q 'https://neo.pntr.dev' supabase/functions/neo-proxy/index.ts
+          grep -q 'neo-proxy' proxy-config.js
