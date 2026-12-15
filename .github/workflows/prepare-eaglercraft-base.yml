@@ -48,5 +48,7 @@ jobs:
             echo "Eaglercraft 26.2 is already up to date."
           else
             git commit -m "Add Eaglercraft 26.2 base game for Neo viewer"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
