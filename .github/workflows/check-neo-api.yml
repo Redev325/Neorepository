@@ -7,6 +7,10 @@ on:
     paths:
       - "api/**"
       - "server.js"
+      - "proxy-server.js"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "proxy-config.js"
       - "package.json"
       - ".github/workflows/check-neo-api.yml"
   workflow_dispatch:
@@ -26,11 +30,14 @@ jobs:
           node --check api/proxy.js
           node --check api/search.js
           node --check server.js
+          node --check proxy-server.js
       - name: Check API handlers are mounted
         run: |
           grep -q 'app.all("/api/proxy", neoProxy)' server.js
           grep -q 'app.get("/api/search", neoSearch)' server.js
           grep -q 'app.get("/api/health"' server.js
+          grep -q 'app.all("/api/proxy", neoProxy)' proxy-server.js
+          test -f Dockerfile
           test -f api/proxy.js
           test -f api/search.js
       - name: Smoke-test Node API locally
@@ -47,3 +54,20 @@ jobs:
           test "$(curl -s -o /tmp/neo-proxy-error.txt -w "%{http_code}" http://127.0.0.1:3000/api/proxy)" = "400"
           grep -q 'Missing ?url=' /tmp/neo-proxy-error.txt
           test "$(curl -s -o /dev/null -w "%{http_code}" 'http://127.0.0.1:3000/api/search?q=smoke')" = "302"
+
+      - name: Build and smoke-test proxy container
+        run: |
+          docker build -t neo-proxy:test .
+          docker run -d --rm --name neo-proxy-test -p 3001:8080 \
+            -e NEO_PROXY_PUBLIC_ORIGIN=http://127.0.0.1:3001 \
+            -e NEO_BROWSER_ORIGINS=http://127.0.0.1:3001,https://neo.pntr.dev \
+            neo-proxy:test
+          trap 'docker stop neo-proxy-test >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/api/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3001/api/health | grep -q '"service":"neo-proxy"'
+          test "$(curl -s -o /tmp/container-proxy-error.txt -w "%{http_code}" http://127.0.0.1:3001/api/proxy)" = "400"
+          grep -q 'Missing ?url=' /tmp/container-proxy-error.txt
+          test "$(curl -s -o /dev/null -w "%{http_code}" 'http://127.0.0.1:3001/api/proxy?url=https%3A%2F%2Fexample.com')" = "403"
