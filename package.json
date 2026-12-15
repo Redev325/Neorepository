@@ -1,11 +1,12 @@
 {
-  "name": "neo-websitebrowser",
+  "name": "neo",
   "version": "1.0.0",
   "private": true,
-  "description": "Neo public static frontend server; external browsing is handled by the private Base44 backend",
+  "description": "Neo frontend with an optional independent, allowlisted Node.js API",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check api/proxy.js && node --check api/search.js && node --check server.js"
   },
   "engines": {
     "node": "24.x"
