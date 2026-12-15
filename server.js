@@ -7,25 +7,10 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
 
 const APP_ID = "6a83d89cecbce69b361331b1";
-const neoProxy = require("./api/proxy");
 const neoSearch = require("./api/search");
 
-// Independent Neo endpoints. The proxy only serves the approved host list
-// in api/proxy.js; it does not forward visitor cookies or credentials.
-app.all("/api/proxy", neoProxy);
+// Neo's own search route; browsing itself uses direct iframe navigation.
 app.get("/api/search", neoSearch);
-app.get("/api/health", (req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, service: "neo-api" });
-});
-
-app.get("/results", (req, res, next) => {
-  const q = typeof req.query?.search_query === "string" ? req.query.search_query.trim() : "";
-  const referer = String(req.headers.referer || "");
-  if (!q || !/youtube\.com/i.test(referer)) return next();
-  const target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
-  return res.redirect(307, "/api/proxy?url=" + encodeURIComponent(target));
-});
 
 app.get("/api/public/prod/public-settings/by-id/:id", (req, res) =>
   res.json({ id: req.params.id || APP_ID, appName: "Neo", theme: "dark", accent: "0 80% 55%", features: {} })
