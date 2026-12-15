@@ -1,0 +1,94 @@
+name: Build Minecraft mods bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Neo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download and assemble the four game fragments
+        env:
+          MINECRAFT_MOD_PARTS: ${{ secrets.MINECRAFT_MOD_PARTS }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+
+          async function main() {
+            const raw = process.env.MINECRAFT_MOD_PARTS || "";
+            if (!raw) {
+              throw new Error("Missing repository Actions secret: MINECRAFT_MOD_PARTS");
+            }
+
+            let urls;
+            try {
+              urls = JSON.parse(raw);
+            } catch {
+              throw new Error("MINECRAFT_MOD_PARTS must be a JSON array containing four HTTPS URLs.");
+            }
+
+            if (!Array.isArray(urls) || urls.length !== 4 ||
+                urls.some((url) => typeof url !== "string" ||
+                  !url.startsWith("https://cdn.jsdelivr.net/"))) {
+              throw new Error("MINECRAFT_MOD_PARTS must contain exactly four jsDelivr HTTPS URLs.");
+            }
+
+            const fragments = [];
+            for (let i = 0; i < urls.length; i++) {
+              const response = await fetch(urls[i], {
+                signal: AbortSignal.timeout(120000),
+                headers: { "User-Agent": "Neo-MinecraftMods-Bundle/1.0" }
+              });
+
+              if (!response.ok) {
+                throw new Error(`Fragment ${i + 1} returned HTTP ${response.status}.`);
+              }
+
+              const fragment = await response.text();
+              if (!fragment.length) {
+                throw new Error(`Fragment ${i + 1} was empty.`);
+              }
+
+              fragments.push(fragment);
+            }
+
+            const html = fragments.join("");
+            if (!/<\\s*(?:!doctype\\s+html|html)\\b/i.test(html)) {
+              throw new Error("The assembled response does not look like an HTML game.");
+            }
+
+            fs.mkdirSync("game", { recursive: true });
+            fs.writeFileSync("game/Minecraftmods.bundle.html", html, "utf8");
+            console.log(`Built the Minecraft mods bundle (${Buffer.byteLength(html, "utf8")} bytes).`);
+          }
+
+          main().catch((error) => {
+            console.error(error.message);
+            process.exitCode = 1;
+          });
+          NODE
+
+      - name: Commit the generated bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game/Minecraftmods.bundle.html
+          if git diff --cached --quiet; then
+            echo "The generated bundle is already up to date."
+          else
+            git commit -m "Build Minecraft mods game bundle"
+            git push origin HEAD:main
+          fi
