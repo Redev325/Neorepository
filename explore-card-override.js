@@ -19,7 +19,7 @@
   var EAGLERCRAFT_THUMBNAIL = '/assets/Minecraft(eaglercraft)thumbnail.jpg';
   var EAGLERCRAFT_ICON = '/assets/minecraft(eaglercraft)logo.png';
   var MINECRAFT_SELECTION_IMAGE = '/assets/Minecraft(eaglercraft)selection.png';
-  var EAGLERCRAFT_BASE_RELEASE_URL = 'https://github.com/Redev325/Neo/releases/tag/Eaglercraft';
+  var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';
   var MINECRAFT_PE_TITLE = 'Minecraft Pocket Edition';
   var MINECRAFT_PE_THUMBNAIL = '/assets/MCPE%20thumbnail.jpeg';
   var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
@@ -1293,7 +1293,7 @@
         title: 'Cuphead'
       },
       'minecraft-eaglercraft': {
-        url: EAGLERCRAFT_BASE_RELEASE_URL,
+        url: EAGLERCRAFT_BASE_GAME_URL,
         filename: 'Minecraft Eaglercraft 26.2.html',
         title: EAGLERCRAFT_TITLE
       },
@@ -2554,7 +2554,7 @@
     stage.style.backgroundPosition = 'center center';
     stage.style.backgroundSize = 'contain';
 
-    var runningFrame = stage.querySelector('#neo-minecraft-eaglerforge-game');
+    var runningFrame = stage.querySelector('#neo-minecraft-eaglerforge-game, #neo-minecraft-eaglercraft-base-game');
     if (runningFrame) {
       runningFrame.style.display = 'block';
       runningFrame.style.visibility = 'visible';
@@ -2635,8 +2635,37 @@
       // right = the mod-installer build.
       createMinecraftChoice('neo-minecraft-base-choice', 'Minecraft — Eaglercraft 26.2 (Base Game)', {
         x: 112, y: 263, w: 335, h: 125
-      }, function () {
-        window.open(EAGLERCRAFT_BASE_RELEASE_URL, '_blank', 'noopener,noreferrer');
+      }, function (targetStage, selectionShell) {
+        selectionShell.style.display = 'none';
+        selectionShell.style.visibility = 'hidden';
+        selectionShell.style.pointerEvents = 'none';
+        targetStage.style.backgroundImage = 'none';
+        var iframe = targetStage.querySelector('#neo-minecraft-eaglercraft-base-game');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'neo-minecraft-eaglercraft-base-game';
+          iframe.title = 'Minecraft — Eaglercraft 26.2';
+          iframe.src = EAGLERCRAFT_BASE_GAME_URL;
+          iframe.loading = 'eager';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allow = 'autoplay; fullscreen; gamepad; keyboard-map; pointer-lock';
+          iframe.setAttribute('allowfullscreen', '');
+          iframe.setAttribute('playsinline', '');
+          iframe.setAttribute('scrolling', 'no');
+          iframe.style.position = 'absolute';
+          iframe.style.inset = '0';
+          iframe.style.width = '100%';
+          iframe.style.height = '100%';
+          iframe.style.border = '0';
+          iframe.style.margin = '0';
+          iframe.style.padding = '0';
+          iframe.style.display = 'block';
+          iframe.style.visibility = 'visible';
+          iframe.style.pointerEvents = 'auto';
+          iframe.style.background = '#000';
+          iframe.style.zIndex = '20';
+          targetStage.appendChild(iframe);
+        }
       });
       createMinecraftChoice('neo-minecraft-mods-choice', 'Minecraft — EaglerForge Mods', {
         x: 653, y: 263, w: 325, h: 125
