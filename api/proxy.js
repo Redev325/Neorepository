@@ -163,7 +163,15 @@ async function readLimited(response, limit) {
 
 function allowedRequestOrigins() {
   const configured = String(process.env.NEO_BROWSER_ORIGINS || "https://neo.pntr.dev");
-  return new Set(configured.split(",").map((value) => value.trim()).filter(Boolean));
+  const origins = new Set(configured.split(",").map((value) => value.trim()).filter(Boolean));
+  if (process.env.NEO_PROXY_PUBLIC_ORIGIN) {
+    try {
+      origins.add(new URL(process.env.NEO_PROXY_PUBLIC_ORIGIN).origin);
+    } catch {
+      // An invalid deployment origin is ignored here; getProxyOrigin rejects it.
+    }
+  }
+  return origins;
 }
 
 module.exports = async function neoProxy(req, res) {
