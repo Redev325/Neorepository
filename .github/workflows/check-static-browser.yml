@@ -38,7 +38,7 @@ jobs:
           ! grep -Fq 'src:n,title:"Browser"' assets/neo-browser-20261208b.js
           grep -Fq 'x-frame-options' supabase/functions/neo-proxy/index.ts
           grep -Fq 'content-security-policy' supabase/functions/neo-proxy/index.ts
-          grep -Fq 'nextTag = nextTag.replace(/\\s+target' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'popups are not opened' supabase/functions/neo-proxy/index.ts
           grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-proxy-20261216' index.html
           grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = \"/game/Eaglercraft%2026.2.html\";" explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
