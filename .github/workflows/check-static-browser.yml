@@ -31,10 +31,12 @@ jobs:
         shell: bash
         run: |
           grep -Fq 'src:n,title:"Browser"' assets/neo-browser-20261208b.js
+          grep -Fq 'If this site refuses to connect, it does not allow iframe embedding.' assets/neo-browser-20261208b.js
+          grep -Fq 'Open this site separately' assets/neo-browser-20261208b.js
           ! grep -Fq 'NEO_PROXY_ORIGIN' assets/neo-browser-20261208b.js
           ! grep -Fq 'proxy-config.js' index.html
           ! grep -Fq 'neo-browser-renderer.js' index.html
-          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-direct-20261215' index.html
+          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-iframe-fallback-20261216' index.html
           grep -Fq 'var EAGLERCRAFT_BASE_GAME_URL = "/game/Eaglercraft%2026.2.html";' explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
           if grep -Fq "releases/tag/Eaglercraft" explore-card-override-mario-logo-20261210.js explore-card-override.js; then
