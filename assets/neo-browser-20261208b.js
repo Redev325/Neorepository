@@ -401,7 +401,7 @@ function neoBrowserPage(){
   } else {
     url=/^https?:\/\//i.test(h)?h:"https://"+h;
   }
-  if(openGitHubExternally(url))return;
+  
   t(url);
   s(url);
   l(v=>v.slice(0,c+1).concat(url));
@@ -428,7 +428,7 @@ function neoBrowserPage(){
     g.jsxs("form",{onSubmit:f=>{f.preventDefault(),go(e)},className:"flex-1 ml-1",children:[g.jsxs("div",{className:"neo-browser-glass border border-white/10 focus-within:border-accent/50 rounded-full px-4 py-2.5 flex items-center gap-2.5 shadow-[0_0_35px_hsl(var(--accent)/.05)]",children:[g.jsx(Xh,{className:"w-4 h-4 text-accent shrink-0"}),g.jsx("input",{value:e,onChange:f=>t(f.target.value),placeholder:"Search or enter URL...",className:"neo-browser-input flex-1 bg-transparent outline-none text-sm min-w-0",spellCheck:false})]})]}),g.jsx("button",{type:"button",onClick:toggleFullscreen,ariaLabel:"Full screen",title:"Full screen",className:"neo-browser-fullscreen-btn",children:"⛶"})
    ]})]}),
    g.jsxs("main",{className:"flex-1 flex flex-col items-center justify-center px-5 py-10",children:[
-    n?g.jsxs("div",{ref:r,className:"neo-browser-frame-wrap rounded-3xl overflow-hidden border border-white/10 shadow-[0_0_80px_hsl(var(--accent)/.08)]",children:[g.jsx("iframe",{src:n,title:"Browser",className:"neo-browser-frame",referrerPolicy:"no-referrer",onLoad:bridgeCursor,onMouseEnter:()=>document.documentElement.classList.add("neo-cursor-in-frame"),onMouseLeave:()=>document.documentElement.classList.remove("neo-cursor-in-frame"),allow:"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write",allowFullScreen:true})]}):g.jsxs("div",{className:"relative w-full max-w-3xl text-center",children:[
+    n?g.jsxs("div",{ref:r,className:"neo-browser-frame-wrap rounded-3xl overflow-hidden border border-white/10 shadow-[0_0_80px_hsl(var(--accent)/.08)]",children:[g.jsx("iframe",{src:n,title:"Browser",sandbox:"allow-scripts allow-forms allow-same-origin allow-downloads allow-pointer-lock allow-presentation allow-modals",className:"neo-browser-frame",referrerPolicy:"no-referrer",onLoad:bridgeCursor,onMouseEnter:()=>document.documentElement.classList.add("neo-cursor-in-frame"),onMouseLeave:()=>document.documentElement.classList.remove("neo-cursor-in-frame"),allow:"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write",allowFullScreen:true})]}):g.jsxs("div",{className:"relative w-full max-w-3xl text-center",children:[
      g.jsx("img",{src:browserLogo,alt:"Neo Browser",className:"neo-browser-logo mx-auto mb-5"}),
      g.jsx("p",{className:"mt-2 text-sm sm:text-base text-muted-foreground",children:"Search the web or enter a website address to get started."}),
      g.jsxs("form",{onSubmit:f=>{f.preventDefault(),go(e)},className:"mt-8",children:[g.jsxs("div",{className:"neo-browser-glass border border-white/10 focus-within:border-accent/60 rounded-2xl px-5 py-4 flex items-center gap-3 shadow-[0_0_70px_hsl(var(--accent)/.1)]",children:[g.jsx(Xh,{className:"w-5 h-5 text-accent shrink-0"}),g.jsx("input",{value:e,onChange:f=>t(f.target.value),placeholder:"Search or enter URL...",className:"neo-browser-input flex-1 bg-transparent outline-none text-base min-w-0",spellCheck:false})]})]}),
