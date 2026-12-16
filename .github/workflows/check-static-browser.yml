@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "assets/neo-browser-20261208b.js"
+      - "supabase/functions/neo-proxy/index.ts"
       - "explore-card-override.js"
       - "explore-card-override-mario-logo-20261210.js"
       - "index.html"
@@ -27,17 +28,19 @@ jobs:
           npm run check
           node --check explore-card-override-mario-logo-20261210.js
           node --check explore-card-override.js
-      - name: Confirm direct browser navigation
+      - name: Confirm proxy-backed browser navigation
         shell: bash
         run: |
-          grep -Fq 'src:n,title:"Browser"' assets/neo-browser-20261208b.js
-          grep -Fq 'If this site refuses to connect, it does not allow iframe embedding.' assets/neo-browser-20261208b.js
-          grep -Fq 'Open this site separately' assets/neo-browser-20261208b.js
-          ! grep -Fq 'NEO_PROXY_ORIGIN' assets/neo-browser-20261208b.js
-          ! grep -Fq 'proxy-config.js' index.html
-          ! grep -Fq 'neo-browser-renderer.js' index.html
-          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-iframe-fallback-20261216' index.html
-          grep -Fq 'var EAGLERCRAFT_BASE_GAME_URL = "/game/Eaglercraft%2026.2.html";' explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
+          grep -Fq 'const neoProxyUrl=f=>"https://xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy?url="+encodeURIComponent(f);' assets/neo-browser-20261208b.js
+          grep -Fq 'src:neoProxyUrl(n),title:"Browser"' assets/neo-browser-20261208b.js
+          grep -Fq 'Neo Browser proxies approved HTTPS hosts. Other sites may need approval or may block embedded access.' assets/neo-browser-20261208b.js
+          ! grep -Fq 'Open this site separately' assets/neo-browser-20261208b.js
+          ! grep -Fq 'src:n,title:"Browser"' assets/neo-browser-20261208b.js
+          grep -Fq 'x-frame-options' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'content-security-policy' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'nextTag = nextTag.replace(/\\s+target' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-proxy-20261216' index.html
+          grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = \"/game/Eaglercraft%2026.2.html\";" explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
           if grep -Fq "releases/tag/Eaglercraft" explore-card-override-mario-logo-20261210.js explore-card-override.js; then
             echo "Minecraft base button must not open the GitHub release page"
