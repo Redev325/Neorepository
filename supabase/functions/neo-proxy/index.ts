@@ -96,6 +96,11 @@ function rewriteHtml(html: string, base: string): string {
       }).join(", ");
       return "srcset=" + quote + next + quote;
     });
+    if (/^<a\b/i.test(tag)) {
+      // Keep navigation inside Neo's current browser frame; popups are not opened.
+      nextTag = nextTag.replace(/\s+target\s*=\s*(["']).*?\1/gi, "");
+      nextTag = nextTag.replace(/\s+target\s*=\s*[^\s>]+/gi, "");
+    }
     return nextTag;
   });
   return output.replace(/\bstyle\s*=\s*(["'])(.*?)\1/gi, (all, quote, css) =>
@@ -210,7 +215,8 @@ Deno.serve(async (request: Request) => {
     headers.set("Content-Type", contentType);
 
     // Only pass response headers required for media range handling.
-    for (const name of ["content-range", "accept-ranges"]) {
+    // Preserve upstream frame restrictions; Neo must not remove a site's embedding policy.
+    for (const name of ["content-range", "accept-ranges", "x-frame-options", "content-security-policy"]) {
       const value = upstream.headers.get(name);
       if (value) headers.set(name, value);
     }
