@@ -1,0 +1,44 @@
+name: Check Neo Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/neo-app-20261217.js"
+      - "explore-card-override.js"
+      - "explore-card-override-mario-logo-20261210.js"
+      - "index.html"
+      - "server.js"
+      - "package.json"
+      - "404.html"
+      - ".github/workflows/check-neo-site.yml"
+  workflow_dispatch:
+
+jobs:
+  site-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: |
+          npm run check
+          node --check explore-card-override-mario-logo-20261210.js
+          node --check explore-card-override.js
+      - name: Confirm Browser is absent from the GitHub site
+        shell: bash
+        run: |
+          ! grep -Fq 'neoBrowserPage' assets/neo-app-20261217.js
+          ! grep -Fq 'path:"/Browser"' assets/neo-app-20261217.js
+          ! grep -Fq 'to:"/Browser"' assets/neo-app-20261217.js
+          ! grep -Fq 'neo-browser-cursor' assets/neo-app-20261217.js
+          ! grep -Fq 'neo-browser-frame' index.html
+          ! grep -Fq 'neo-browser-cursor' index.html
+          ! grep -Fq '/Browser' index.html
+          grep -Fq 'assets/neo-app-20261217.js' index.html
+          grep -Fq "EAGLERCRAFT_BASE_GAME_URL" explore-card-override-mario-logo-20261210.js
+          grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
