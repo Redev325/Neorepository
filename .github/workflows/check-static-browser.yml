@@ -49,4 +49,3 @@ jobs:
             echo "Minecraft base button must not open the GitHub release page"
             exit 1
           fi
-          fi
