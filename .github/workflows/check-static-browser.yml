@@ -28,21 +28,25 @@ jobs:
           npm run check
           node --check explore-card-override-mario-logo-20261210.js
           node --check explore-card-override.js
-      - name: Confirm proxy-backed browser navigation
+      - name: Confirm public iframe navigation and supported embeds
         shell: bash
         run: |
-          grep -Fq 'const neoProxyUrl=f=>"https://xxyznoorgjwigconkose.supabase.co/functions/v1/neo-proxy?url="+encodeURIComponent(f);' assets/neo-browser-20261208b.js
-          grep -Fq 'src:neoProxyUrl(n),title:"Browser"' assets/neo-browser-20261208b.js
-          grep -Fq 'Neo Browser proxies approved HTTPS hosts. Other sites may need approval or may block embedded access.' assets/neo-browser-20261208b.js
-          ! grep -Fq 'Open this site separately' assets/neo-browser-20261208b.js
-          ! grep -Fq 'src:n,title:"Browser"' assets/neo-browser-20261208b.js
+          grep -Fq 'src:neoFrameUrl(n),title:"Browser"' assets/neo-browser-20261208b.js
+          grep -Fq 'referrerPolicy:"strict-origin-when-cross-origin"' assets/neo-browser-20261208b.js
+          grep -Fq 'function neoFrameUrl' assets/neo-browser-20261208b.js
+          grep -Fq 'https://www.youtube.com/embed/' assets/neo-browser-20261208b.js
+          grep -Fq 'function unwrapBingRedirect' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'function youtubeEmbedUrl' supabase/functions/neo-proxy/index.ts
+          grep -Fq 'return publicUrl ? publicUrl.toString() : raw;' supabase/functions/neo-proxy/index.ts
+          grep -Fq '"Referrer-Policy": "strict-origin-when-cross-origin"' supabase/functions/neo-proxy/index.ts
           grep -Fq 'x-frame-options' supabase/functions/neo-proxy/index.ts
           grep -Fq 'content-security-policy' supabase/functions/neo-proxy/index.ts
           grep -Fq 'popups are not opened' supabase/functions/neo-proxy/index.ts
-          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-proxy-20261216' index.html
+          grep -Fq 'assets/neo-browser-20261208b.js?v=neo-browser-public-embed-navigation-20261217' index.html
           grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = \"/game/Eaglercraft%2026.2.html\";" explore-card-override-mario-logo-20261210.js || grep -Fq "var EAGLERCRAFT_BASE_GAME_URL = '/game/Eaglercraft%2026.2.html';" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
           if grep -Fq "releases/tag/Eaglercraft" explore-card-override-mario-logo-20261210.js explore-card-override.js; then
             echo "Minecraft base button must not open the GitHub release page"
             exit 1
+          fi
           fi
