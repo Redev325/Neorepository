@@ -9,7 +9,7 @@ app.use(express.json({ limit: "1mb" }));
 const APP_ID = "6a83d89cecbce69b361331b1";
 const neoSearch = require("./api/search");
 
-// Neo's own search route; browsing itself uses direct iframe navigation.
+// Neo's own site-search route.
 app.get("/api/search", neoSearch);
 
 app.get("/api/public/prod/public-settings/by-id/:id", (req, res) =>
@@ -40,7 +40,6 @@ function sendIndexWithCardOverride(req, res, next) {
 }
 
 app.get("/", sendIndexWithCardOverride);
-app.get("/Browser", sendIndexWithCardOverride);
 
 const staticRoot = __dirname;
 app.use(express.static(staticRoot, {
