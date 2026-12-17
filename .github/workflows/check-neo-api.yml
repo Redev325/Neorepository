@@ -6,7 +6,7 @@ on:
     paths:
       - "api/**"
       - "server.js"
-      - "assets/neo-browser-20261208b.js"
+      - "assets/neo-app-20261217.js"
       - "supabase/functions/neo-proxy/**"
       - "index.html"
       - "package.json"
@@ -27,7 +27,7 @@ jobs:
         run: |
           node --check api/search.js
           node --check server.js
-          node --check assets/neo-browser-20261208b.js
+          node --check assets/neo-app-20261217.js
       - name: Confirm Supabase function source is present
         run: |
           test -f supabase/functions/neo-proxy/index.ts
