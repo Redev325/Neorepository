@@ -33,7 +33,7 @@ jobs:
         run: |
           grep -Fq 'src:neoFrameUrl(n),title:"Browser"' assets/neo-browser-20261208b.js
           grep -Fq 'referrerPolicy:"strict-origin-when-cross-origin"' assets/neo-browser-20261208b.js
-          grep -Fq 'function neoFrameUrl' assets/neo-browser-20261208b.js
+          grep -Fq 'const neoFrameUrl=f=>' assets/neo-browser-20261208b.js
           grep -Fq 'https://www.youtube.com/embed/' assets/neo-browser-20261208b.js
           grep -Fq 'function unwrapBingRedirect' supabase/functions/neo-proxy/index.ts
           grep -Fq 'function youtubeEmbedUrl' supabase/functions/neo-proxy/index.ts
