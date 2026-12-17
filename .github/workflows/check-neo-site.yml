@@ -36,6 +36,7 @@ jobs:
           ! grep -Fq 'path:"/Browser"' assets/neo-app-20261217.js
           ! grep -Fq 'to:"/Browser"' assets/neo-app-20261217.js
           ! grep -Fq 'neo-browser-cursor' assets/neo-app-20261217.js
+          ! grep -Fq 'neo-browser-' assets/neo-app-20261217.js
           ! grep -Fq 'neo-browser-frame' index.html
           ! grep -Fq 'neo-browser-cursor' index.html
           ! grep -Fq '/Browser' index.html
