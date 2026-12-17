@@ -34,7 +34,7 @@ function makeHeaders(origin: string | null): Headers {
     "Cache-Control": "private, no-store",
     "Pragma": "no-cache",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
     "Vary": "Origin"
   });
   if (origin === SITE_ORIGIN) {
@@ -65,11 +65,83 @@ function targetUrl(raw: string, base?: string): URL | null {
   }
 }
 
+function safePublicHttpsUrl(raw: string, base?: string): URL | null {
+  try {
+    const value = raw.replace(/&amp;/gi, "&").replace(/&#0*38;/gi, "&");
+    const url = new URL(value, base);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    if (url.port && url.port !== "443") return null;
+    if (!host.includes(".") || host.endsWith(".local") || host.endsWith(".localhost") ||
+        host.endsWith(".internal") || host.endsWith(".test") ||
+        /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host) || host.includes(":")) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+function unwrapBingRedirect(raw: string, base: string): string | null {
+  try {
+    const value = raw.replace(/&amp;/gi, "&").replace(/&#0*38;/gi, "&");
+    const url = new URL(value, base);
+    const host = url.hostname.toLowerCase();
+    if (!(host === "bing.com" || host.endsWith(".bing.com")) ||
+        !/^\\/ck\\/a\\/?$/i.test(url.pathname)) return null;
+
+    const wrapped = url.searchParams.get("u") || "";
+    if (!wrapped.startsWith("a1")) return null;
+    let encoded = wrapped.slice(2).replace(/-/g, "+").replace(/_/g, "/");
+    encoded += "=".repeat((4 - encoded.length % 4) % 4);
+    const decoded = atob(encoded);
+    const destination = safePublicHttpsUrl(decoded);
+    return destination ? destination.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function youtubeEmbedUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(host)) return null;
+
+    let videoId = "";
+    if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+    else {
+      videoId = url.searchParams.get("v") || "";
+      if (!videoId) {
+        const match = url.pathname.match(/^\\/(?:shorts|live|embed)\\/([A-Za-z0-9_-]{11})(?:[/?]|$)/);
+        if (match) videoId = match[1];
+      }
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+
+    const embed = new URL("https://www.youtube.com/embed/" + videoId);
+    const list = url.searchParams.get("list");
+    if (list) embed.searchParams.set("list", list);
+    return embed.toString();
+  } catch {
+    return null;
+  }
+}
+
 function proxiedUrl(raw: string, base: string): string {
   const value = raw.trim();
   if (/^(data:|blob:|javascript:|mailto:|tel:|about:|#)/i.test(value)) return raw;
-  const destination = targetUrl(value, base);
-  return destination ? FUNCTION_URL + "?url=" + encodeURIComponent(destination.toString()) : raw;
+
+  const resolved = unwrapBingRedirect(value, base) || value.replace(/&amp;/gi, "&");
+  const youtubeEmbed = youtubeEmbedUrl(resolved);
+  if (youtubeEmbed) return youtubeEmbed;
+
+  const destination = targetUrl(resolved, base);
+  if (destination) return FUNCTION_URL + "?url=" + encodeURIComponent(destination.toString());
+
+  // Public destinations outside the proxy allowlist may still navigate normally in
+  // the current iframe. Their own frame policy remains in force; they are not proxied.
+  const publicUrl = safePublicHttpsUrl(resolved, base);
+  return publicUrl ? publicUrl.toString() : raw;
 }
 
 function rewriteCss(css: string, base: string): string {
