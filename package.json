@@ -2,11 +2,11 @@
   "name": "neo",
   "version": "1.0.0",
   "private": true,
-  "description": "Neo website with direct iframe browsing",
+  "description": "Neo website with games, links, community and movies",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check api/search.js && node --check server.js && node --check assets/neo-browser-20261208b.js"
+    "check": "node --check api/search.js && node --check server.js && node --check assets/neo-app-20261217.js"
   },
   "engines": {
     "node": "24.x"
