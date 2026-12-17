@@ -3,6 +3,222 @@
 <head>
 	<base href="https://cdn.jsdelivr.net/gh/bubbls/fnf-mods@073b2f4f1e5bf5ad0b7ef794498f7fd025729694/imposter-v4%20copy/">
 <script>
+/* NEO_V4_EJECTED_TEXTURE_BUDGET:
+   Downscale only the oversized Ejected-stage images at GPU upload time.
+   BitmapData dimensions and atlas coordinates remain original, so layout/UVs stay intact. */
+(function () {
+  "use strict";
+  if (window.__neoV4EjectedTextureBudgetInstalled) return;
+  window.__neoV4EjectedTextureBudgetInstalled = true;
+
+  var targetAsset = /(?:^|\/)assets\/ejected\/images\/ejected\/(?:sky|buildingSheet|fgClouds|scrollingClouds)\.png(?:[?#]|$)/i;
+  var blobSources = typeof WeakMap === "function" ? new WeakMap() : null;
+  var resizedSources = typeof WeakMap === "function" ? new WeakMap() : null;
+  var objectUrlSources = Object.create(null);
+  var reported = Object.create(null);
+
+  function markSource(object, url) {
+    if (!object || !url || typeof object !== "object") return;
+    try { object.__neoV4AssetURL = String(url); } catch (_) {}
+  }
+
+  function getSourceURL(source) {
+    if (!source || typeof source !== "object") return "";
+    try {
+      if (source.__neoV4AssetURL) return String(source.__neoV4AssetURL);
+      var direct = source.currentSrc || source.src || "";
+      if (direct && objectUrlSources[direct]) return objectUrlSources[direct];
+      return String(direct || "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  /* Preserve the original URL through XHR -> Blob -> object URL -> Image. */
+  try {
+    var xhrProto = window.XMLHttpRequest && XMLHttpRequest.prototype;
+    if (xhrProto && !xhrProto.__neoV4TextureURLTracking) {
+      xhrProto.__neoV4TextureURLTracking = true;
+      var nativeOpen = xhrProto.open;
+      var nativeSend = xhrProto.send;
+      xhrProto.open = function (method, url) {
+        this.__neoV4AssetURL = String(url || "");
+        return nativeOpen.apply(this, arguments);
+      };
+      xhrProto.send = function () {
+        var xhr = this;
+        try {
+          xhr.addEventListener("loadend", function () {
+            try {
+              var response = xhr.response;
+              if (blobSources && response && typeof response === "object" &&
+                  window.Blob && response instanceof Blob) {
+                blobSources.set(response, xhr.__neoV4AssetURL || "");
+              }
+            } catch (_) {}
+          }, { once: true });
+        } catch (_) {}
+        return nativeSend.apply(this, arguments);
+      };
+    }
+  } catch (_) {}
+
+  try {
+    if (window.URL && typeof URL.createObjectURL === "function" &&
+        !URL.__neoV4TextureObjectURLTracking) {
+      URL.__neoV4TextureObjectURLTracking = true;
+      var nativeCreateObjectURL = URL.createObjectURL;
+      URL.createObjectURL = function (object) {
+        var url = nativeCreateObjectURL.call(this, object);
+        try {
+          var originalURL = blobSources && blobSources.get(object);
+          if (originalURL) objectUrlSources[url] = originalURL;
+        } catch (_) {}
+        return url;
+      };
+    }
+  } catch (_) {}
+
+  try {
+    var imageProto = window.HTMLImageElement && HTMLImageElement.prototype;
+    var srcDescriptor = imageProto && Object.getOwnPropertyDescriptor(imageProto, "src");
+    if (srcDescriptor && srcDescriptor.get && srcDescriptor.set &&
+        !imageProto.__neoV4TextureSrcTracking) {
+      imageProto.__neoV4TextureSrcTracking = true;
+      Object.defineProperty(imageProto, "src", {
+        configurable: srcDescriptor.configurable,
+        enumerable: srcDescriptor.enumerable,
+        get: srcDescriptor.get,
+        set: function (value) {
+          var raw = String(value || "");
+          markSource(this, objectUrlSources[raw] || raw);
+          return srcDescriptor.set.call(this, value);
+        }
+      });
+    }
+  } catch (_) {}
+
+  try {
+    var nativeSetAttribute = Element.prototype.setAttribute;
+    if (!Element.prototype.__neoV4TextureAttributeTracking) {
+      Element.prototype.__neoV4TextureAttributeTracking = true;
+      Element.prototype.setAttribute = function (name, value) {
+        if (this instanceof HTMLImageElement && String(name).toLowerCase() === "src") {
+          var raw = String(value || "");
+          markSource(this, objectUrlSources[raw] || raw);
+        }
+        return nativeSetAttribute.apply(this, arguments);
+      };
+    }
+  } catch (_) {}
+
+  /* Carry the source URL through image decoding and intermediate canvases. */
+  try {
+    if (typeof window.createImageBitmap === "function" &&
+        !window.__neoV4CreateImageBitmapTracking) {
+      window.__neoV4CreateImageBitmapTracking = true;
+      var nativeCreateImageBitmap = window.createImageBitmap;
+      window.createImageBitmap = function (source) {
+        var url = getSourceURL(source);
+        var promise = nativeCreateImageBitmap.apply(this, arguments);
+        if (!url || !promise || typeof promise.then !== "function") return promise;
+        return promise.then(function (bitmap) {
+          markSource(bitmap, url);
+          return bitmap;
+        });
+      };
+    }
+  } catch (_) {}
+
+  try {
+    var canvas2D = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+    if (canvas2D && !canvas2D.__neoV4TextureDrawTracking) {
+      canvas2D.__neoV4TextureDrawTracking = true;
+      var nativeDrawImage = canvas2D.drawImage;
+      canvas2D.drawImage = function (source) {
+        var url = getSourceURL(source);
+        var result = nativeDrawImage.apply(this, arguments);
+        if (url && this.canvas) markSource(this.canvas, url);
+        return result;
+      };
+    }
+  } catch (_) {}
+
+  function makeSmaller(source, url) {
+    if (!targetAsset.test(url)) return null;
+    try {
+      if (resizedSources && resizedSources.has(source)) return resizedSources.get(source);
+      var width = Number(source.naturalWidth || source.videoWidth || source.width || 0);
+      var height = Number(source.naturalHeight || source.videoHeight || source.height || 0);
+      if (!width || !height || (width <= 2048 && height <= 2048)) return null;
+
+      var ratio = Math.min(2048 / width, 2048 / height, 1);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
+      var context = canvas.getContext("2d");
+      if (!context) return null;
+      context.imageSmoothingEnabled = true;
+      try { context.imageSmoothingQuality = "high"; } catch (_) {}
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+      markSource(canvas, url);
+      if (resizedSources) resizedSources.set(source, canvas);
+
+      if (!reported[url]) {
+        reported[url] = true;
+        console.info("NEO_V4_EJECTED_TEXTURE_DOWNSCALE: " +
+          url.split("/").pop() + " " + width + "x" + height +
+          " -> " + canvas.width + "x" + canvas.height);
+      }
+      return canvas;
+    } catch (error) {
+      console.warn("NEO_V4_EJECTED_TEXTURE_DOWNSCALE_FAILED:", url, error);
+      return null;
+    }
+  }
+
+  function patchWebGLPrototype(proto) {
+    if (!proto || proto.__neoV4EjectedTextureUploadPatched) return;
+    proto.__neoV4EjectedTextureUploadPatched = true;
+
+    if (typeof proto.texImage2D === "function") {
+      var nativeTexImage2D = proto.texImage2D;
+      proto.texImage2D = function () {
+        var args = Array.prototype.slice.call(arguments);
+        if (args.length === 6) {
+          var source = args[5];
+          var smaller = makeSmaller(source, getSourceURL(source));
+          if (smaller) args[5] = smaller;
+        }
+        return nativeTexImage2D.apply(this, args);
+      };
+    }
+
+    if (typeof proto.texSubImage2D === "function") {
+      var nativeTexSubImage2D = proto.texSubImage2D;
+      proto.texSubImage2D = function () {
+        var args = Array.prototype.slice.call(arguments);
+        if (args.length === 7) {
+          var source = args[6];
+          var smaller = makeSmaller(source, getSourceURL(source));
+          if (smaller) args[6] = smaller;
+        }
+        return nativeTexSubImage2D.apply(this, args);
+      };
+    }
+  }
+
+  try {
+    patchWebGLPrototype(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
+    patchWebGLPrototype(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype);
+  } catch (_) {}
+
+  document.addEventListener("webglcontextlost", function () {
+    console.warn("NEO_V4_WEBGL_CONTEXT_LOST: the browser lost the game graphics context.");
+  }, true);
+})();
+</script>
+<script>
 /* NEO_V4_OPTIONAL_FONT_LIST_FALLBACK:
    fonts-go-here.txt is a Lime placeholder list, not a font asset.
    The upstream CDN returns 403 for this one file, so serve the local
