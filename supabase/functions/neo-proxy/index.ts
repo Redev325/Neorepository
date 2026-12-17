@@ -74,7 +74,7 @@ function safePublicHttpsUrl(raw: string, base?: string): URL | null {
     if (url.port && url.port !== "443") return null;
     if (!host.includes(".") || host.endsWith(".local") || host.endsWith(".localhost") ||
         host.endsWith(".internal") || host.endsWith(".test") ||
-        /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host) || host.includes(":")) return null;
+        /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(":")) return null;
     return url;
   } catch {
     return null;
@@ -87,7 +87,7 @@ function unwrapBingRedirect(raw: string, base: string): string | null {
     const url = new URL(value, base);
     const host = url.hostname.toLowerCase();
     if (!(host === "bing.com" || host.endsWith(".bing.com")) ||
-        !/^\\/ck\\/a\\/?$/i.test(url.pathname)) return null;
+        !/^\/ck\/a\/?$/i.test(url.pathname)) return null;
 
     const wrapped = url.searchParams.get("u") || "";
     if (!wrapped.startsWith("a1")) return null;
@@ -112,7 +112,7 @@ function youtubeEmbedUrl(raw: string): string | null {
     else {
       videoId = url.searchParams.get("v") || "";
       if (!videoId) {
-        const match = url.pathname.match(/^\\/(?:shorts|live|embed)\\/([A-Za-z0-9_-]{11})(?:[/?]|$)/);
+        const match = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})(?:[/?]|$)/);
         if (match) videoId = match[1];
       }
     }
