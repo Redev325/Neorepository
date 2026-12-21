@@ -24,6 +24,10 @@
   var MINECRAFT_PE_THUMBNAIL = '/assets/MCPE%20thumbnail.jpeg';
   var MINECRAFT_PE_ICON = '/assets/MCPELogo.png';
   var MINECRAFT_PE_GAME_URL = '/game/Minecraft%20Pocket%20Edition.html';
+  var KBH_SONIC_EXE_TITLE = 'Vs Sonic.EXE (Unofficial Remastered)';
+  var KBH_SONIC_EXE_THUMBNAIL = '/assets/Vs.exe.png?v=1';
+  var KBH_SONIC_EXE_ICON = '/assets/Vs.sonic.exe.png?v=1';
+  var KBH_SONIC_EXE_GAME_URL = '/game/Vs%20Sonic.EXE%20%28Unofficial%20Remastered%29.html';
   var VS_REWRITE_TITLE = 'Vs. Rewrite';
   var VS_REWRITE_THUMBNAIL = '/assets/VsRewriteRound2Banner.webp';
   var VS_REWRITE_ICON = '/assets/VsRewritelogo.png';
@@ -125,6 +129,7 @@
     if (base === 'placeholder 009' || base === CUPHEAD_TITLE.toLowerCase()) return 'cuphead';
     if (base === 'placeholder 010' || base === EAGLERCRAFT_TITLE.toLowerCase() || base === 'minecraft (eaglercraft)' || base === 'eaglercraft') return 'minecraft-eaglercraft';
     if (base === 'placeholder 021' || base === 'placeholder 21' || base === MINECRAFT_PE_TITLE.toLowerCase() || base === 'minecraft pe') return 'minecraft-pe';
+    if (base === 'placeholder 022' || base === 'placeholder 22' || base === KBH_SONIC_EXE_TITLE.toLowerCase()) return 'kbh-sonic-exe';
     if (base === 'placeholder 011' || base === VS_REWRITE_TITLE.toLowerCase() || base === 'vs rewrite: round 2') return 'vs-rewrite';
     if (base === 'placeholder 012' || base === VS_FLEETWAY_TITLE.toLowerCase() || base === 'vs fleetway') return 'vs-fleetway';
     if (base === 'placeholder 013' || base === WEDNESDAY_TITLE.toLowerCase() || base === 'wednesday infidelity' || base === 'wednesdays infidelity') return 'wednesdays-infidelity';
@@ -598,6 +603,44 @@
         var minecraftText = exactText(minecraftTextNodes[mct]);
         if (/^Placeholder\s*010(?:\s*[—–-]\s*featured\s+game)?$/i.test(minecraftText)) {
           minecraftTextNodes[mct].textContent = 'Minecraft';
+        }
+      }
+    }
+    if (gameKey === 'kbh-sonic-exe') {
+      title.textContent = KBH_SONIC_EXE_TITLE;
+      preview.style.background = '#000';
+      preview.style.backgroundColor = '#000';
+      preview.style.backgroundImage = 'none';
+      preview.style.boxShadow = 'none';
+
+      var kbhSonicThumbnail = preview.querySelector('.neo-kbh-sonic-exe-card-image');
+      if (!kbhSonicThumbnail) {
+        kbhSonicThumbnail = document.createElement('img');
+        kbhSonicThumbnail.className = 'neo-kbh-sonic-exe-card-image';
+        preview.appendChild(kbhSonicThumbnail);
+      }
+      if (kbhSonicThumbnail.getAttribute('src') !== KBH_SONIC_EXE_THUMBNAIL) {
+        kbhSonicThumbnail.src = KBH_SONIC_EXE_THUMBNAIL;
+      }
+      kbhSonicThumbnail.alt = KBH_SONIC_EXE_TITLE;
+      kbhSonicThumbnail.loading = 'lazy';
+      kbhSonicThumbnail.decoding = 'async';
+      kbhSonicThumbnail.draggable = false;
+      kbhSonicThumbnail.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;background:#000;';
+
+      var kbhSonicChildren = Array.prototype.slice.call(preview.children);
+      for (var kbh = 0; kbh < kbhSonicChildren.length; kbh++) {
+        var kbhChild = kbhSonicChildren[kbh];
+        if (kbhChild === kbhSonicThumbnail || kbhChild.tagName === 'BUTTON') continue;
+        kbhChild.style.display = 'none';
+        kbhChild.style.visibility = 'hidden';
+      }
+
+      var kbhSonicTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
+      for (var kbht = 0; kbht < kbhSonicTextNodes.length; kbht++) {
+        var kbhText = exactText(kbhSonicTextNodes[kbht]);
+        if (/^Placeholder\\s*0?22(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(kbhText)) {
+          kbhSonicTextNodes[kbht].textContent = KBH_SONIC_EXE_TITLE;
         }
       }
     }
@@ -1141,7 +1184,7 @@
         if (t === 'Placeholder 1' || t === 'Placeholder 2' || t === 'Placeholder 3' || t === 'Placeholder 16' || t === 'Placeholder 17' || t === 'Placeholder 18' || t === 'Placeholder 20' || t === 'Placeholder 020' || t === 'Placeholder 016' || t === 'Placeholder 017' || t === 'Placeholder 018' ||
             t === FOURTH_TITLE || t === 'Neo Game 004' || t === 'Neo Game 4' || /^Placeholder \d{3}$/.test(t) ||
             t === FIRST_TITLE || t === SECOND_TITLE || t === THIRD_TITLE || t === 'Placeholder 005' || t === FIFTH_TITLE || t === 'Placeholder 006' || t === SIXTH_TITLE || t === 'Fnf Bloodbath' || t === 'FNF:BLOODBATH' || t === SEVENTH_TITLE || t === SUGGESTIONS_TITLE ||
-            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === EAGLERCRAFT_TITLE || t === MINECRAFT_PE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
+            t === VIEWER_TITLE || t === SONIC_VIEWER_TITLE || t === CUPHEAD_TITLE || t === EAGLERCRAFT_TITLE || t === MINECRAFT_PE_TITLE || t === KBH_SONIC_EXE_TITLE || t === VS_REWRITE_TITLE || t === VS_FLEETWAY_TITLE || t === WEDNESDAY_TITLE || t === BUCKSHOT_TITLE || t === CLOVER_PIT_TITLE || t === INDIE_CROSS_TITLE || t === MARIO_MADNESS_TITLE || t === VS_KAPI_TITLE || t === SONIC_MANIA_TITLE || t === ULTRAKILL_TITLE) {
           title = candidate;
           break;
         }
@@ -1166,6 +1209,7 @@
       selectedGame === 'cuphead' ? CUPHEAD_ICON :
       selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_ICON :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_ICON :
+      selectedGame === 'kbh-sonic-exe' ? KBH_SONIC_EXE_ICON :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_ICON :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_ICON :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_ICON :
@@ -1247,6 +1291,7 @@
       selectedGame === 'cuphead' ? CUPHEAD_TITLE :
       selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_TITLE :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
+      selectedGame === 'kbh-sonic-exe' ? KBH_SONIC_EXE_TITLE :
       selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
@@ -1301,6 +1346,11 @@
         url: MINECRAFT_PE_GAME_URL,
         filename: 'Minecraft Pocket Edition.html',
         title: MINECRAFT_PE_TITLE
+      },
+      'kbh-sonic-exe': {
+        url: KBH_SONIC_EXE_GAME_URL,
+        filename: 'Vs Sonic.EXE (Unofficial Remastered).html',
+        title: KBH_SONIC_EXE_TITLE
       },
       'vs-rewrite': {
         url: '/game/VS%20Rewrite_%20ROUND%202.html',
@@ -3090,6 +3140,7 @@
           selectedGame === 'cuphead' ? CUPHEAD_TITLE :
           selectedGame === 'minecraft-eaglercraft' ? EAGLERCRAFT_TITLE :
       selectedGame === 'minecraft-pe' ? MINECRAFT_PE_TITLE :
+      selectedGame === 'kbh-sonic-exe' ? KBH_SONIC_EXE_TITLE :
           selectedGame === 'vs-rewrite' ? VS_REWRITE_TITLE :
       selectedGame === 'vs-fleetway' ? VS_FLEETWAY_TITLE :
       selectedGame === 'wednesdays-infidelity' ? WEDNESDAY_TITLE :
@@ -3152,6 +3203,7 @@
     if (selectedGame === 'cuphead') embedCuphead(root, parts.stage);
     if (selectedGame === 'minecraft-eaglercraft') setupEaglercraftSelection(parts.stage);
     if (selectedGame === 'minecraft-pe') embedMinecraftPE(root, parts.stage);
+    if (selectedGame === 'kbh-sonic-exe') embedLocalHtmlGame(root, parts.stage, 'kbh-sonic-exe', 'neo-kbh-sonic-exe-game', KBH_SONIC_EXE_GAME_URL, KBH_SONIC_EXE_TITLE);
     if (selectedGame === 'vs-rewrite') embedVsRewrite(root, parts.stage);
     if (selectedGame === 'vs-fleetway') embedVsFleetway(root, parts.stage);
     if (selectedGame === 'wednesdays-infidelity') embedWednesdaysInfidelity(root, parts.stage);
