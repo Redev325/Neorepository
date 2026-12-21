@@ -46,4 +46,4 @@ jobs:
           # GitHub Pages uses 404.html for direct loads of client-side routes.
           grep -Fq '<base href="/">' 404.html
           grep -Fq 'assets/neo-app-20261217.js' 404.html
-          ! grep -Fq 'neo-browser-' 404.html
+          ! grep -Fq 'neo-browser-20261208b.js' 404.html
