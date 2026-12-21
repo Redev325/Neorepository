@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 24
 
-      - name: Generate the local game launcher from the repository secret
+      - name: Generate the local game embed from the repository secret
         env:
           KBH_SONIC_EXE_REMASTERED_EMBED_URL: ${{ secrets.KBH_SONIC_EXE_REMASTERED_EMBED_URL }}
         run: |
@@ -39,12 +39,17 @@ jobs:
             throw new Error("The KBH embed secret must be a valid HTTPS URL.");
           }
 
-          if (embed.protocol !== "https:" || embed.username || embed.password) {
-            throw new Error("The KBH embed secret must be a public HTTPS URL without credentials.");
+          if (
+            embed.protocol !== "https:" ||
+            embed.hostname !== "kbhgames.com" ||
+            embed.username ||
+            embed.password
+          ) {
+            throw new Error("The secret must be the KBH Sonic.EXE Remastered HTTPS embed URL.");
           }
 
-          // Keep the plain URL out of the generated repository file.
-          // This is light obfuscation, not encryption or real secrecy.
+          // Base64 keeps the plain URL out of the generated source, but it is
+          // obfuscation only: the browser must still receive and load the URL.
           const encodedUrl = Buffer.from(embed.href, "utf8").toString("base64");
           const title = "Vs Sonic.EXE (Unofficial Remastered)";
           const html = `<!doctype html>
@@ -56,21 +61,38 @@ jobs:
             <title>${title}</title>
             <style>
               html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+              #kbh-game-wrap{position:relative;width:100%;height:100%;min-height:320px;overflow:hidden;background:#000}
+              #kbh-game-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
             </style>
           </head>
           <body>
+            <div id="kbh-game-wrap">
+              <iframe
+                id="kbh-game-frame"
+                title="${title}"
+                allow="autoplay; fullscreen; encrypted-media; microphone; gamepad; pointer-lock"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+                loading="eager">
+              </iframe>
+            </div>
             <script>
               (function () {
+                var frame = document.getElementById("kbh-game-frame");
                 var target = atob("${encodedUrl}");
-                if (!/^https:\\/\\//i.test(target)) {
-                  document.body.textContent = "Invalid game embed address.";
-                  return;
+                try {
+                  var parsed = new URL(target);
+                  if (parsed.protocol !== "https:" || parsed.hostname !== "kbhgames.com") {
+                    throw new Error("Invalid embed address");
+                  }
+                  frame.src = parsed.href;
+                } catch (error) {
+                  document.getElementById("kbh-game-wrap").textContent = "The game could not be loaded.";
                 }
-                window.location.replace(target);
               })();
             </script>
           </body>
-          </html>`
+          </html>`;
 
           fs.mkdirSync("game", { recursive: true });
           fs.writeFileSync(
@@ -81,17 +103,17 @@ jobs:
           if (html.includes("kbhgames.com")) {
             throw new Error("The generated launcher unexpectedly contains the plain embed host.");
           }
-          console.log("Generated the local KBH Sonic.EXE Remastered launcher.");
+          console.log("Generated the local KBH Sonic.EXE Remastered iframe embed.");
           NODE
 
-      - name: Commit the generated launcher
+      - name: Commit the generated game page
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "game/Vs Sonic.EXE (Unofficial Remastered).html"
           if git diff --cached --quiet; then
-            echo "The KBH launcher is already up to date."
+            echo "The KBH game page is already up to date."
           else
-            git commit -m "Build KBH Sonic.EXE Remastered launcher"
+            git commit -m "Fix KBH Sonic.EXE Remastered viewer embed"
             git push origin HEAD:main
           fi
