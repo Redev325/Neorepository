@@ -1,0 +1,105 @@
+name: Build KBH Sonic.EXE Remastered launcher
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Neo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Generate the local game launcher from the repository secret
+        env:
+          KBH_SONIC_EXE_REMASTERED_EMBED_URL: ${{ secrets.KBH_SONIC_EXE_REMASTERED_EMBED_URL }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+
+          const raw = (process.env.KBH_SONIC_EXE_REMASTERED_EMBED_URL || "").trim();
+          if (!raw) {
+            throw new Error("Missing repository Actions secret: KBH_SONIC_EXE_REMASTERED_EMBED_URL");
+          }
+
+          let embed;
+          try {
+            embed = new URL(raw);
+          } catch {
+            throw new Error("The KBH embed secret must be a valid HTTPS URL.");
+          }
+
+          if (
+            embed.protocol !== "https:" ||
+            embed.hostname !== "kbhgames.com" ||
+            embed.pathname !== "/game/vs-sonic-exe-unofficial-remastered/embed" ||
+            embed.search ||
+            embed.hash ||
+            embed.username ||
+            embed.password
+          ) {
+            throw new Error("The secret must be the exact KBH Sonic.EXE Unofficial Remastered embed URL.");
+          }
+
+          const safeUrl = embed.href
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          const title = "Vs Sonic.EXE (Unofficial Remastered)";
+          const html = `<!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+            <title>${title}</title>
+            <style>
+              html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+            </style>
+          </head>
+          <body>
+            <div style="position:relative;width:100%">
+              <div style="padding-top:62.5%"></div>
+              <iframe
+                src="${safeUrl}"
+                title="${title}"
+                style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+                allow="autoplay; fullscreen; encrypted-media; microphone; gamepad"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+                loading="lazy"></iframe>
+            </div>
+          </body>
+          </html>
+          `;
+
+          fs.mkdirSync("game", { recursive: true });
+          fs.writeFileSync(
+            "game/Vs Sonic.EXE (Unofficial Remastered).html",
+            html,
+            "utf8"
+          );
+          console.log("Generated the local KBH Sonic.EXE Remastered launcher.");
+          NODE
+
+      - name: Commit the generated launcher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "game/Vs Sonic.EXE (Unofficial Remastered).html"
+          if git diff --cached --quiet; then
+            echo "The KBH launcher is already up to date."
+          else
+            git commit -m "Build KBH Sonic.EXE Remastered launcher"
+            git push origin HEAD:main
+          fi
