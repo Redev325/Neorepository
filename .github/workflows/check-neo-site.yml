@@ -43,3 +43,7 @@ jobs:
           grep -Fq 'assets/neo-app-20261217.js' index.html
           grep -Fq "EAGLERCRAFT_BASE_GAME_URL" explore-card-override-mario-logo-20261210.js
           grep -Fq "neo-minecraft-eaglercraft-base-game" explore-card-override-mario-logo-20261210.js
+          # GitHub Pages uses 404.html for direct loads of client-side routes.
+          grep -Fq '<base href="/">' 404.html
+          grep -Fq 'assets/neo-app-20261217.js' 404.html
+          ! grep -Fq 'neo-browser-' 404.html
