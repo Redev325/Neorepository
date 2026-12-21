@@ -639,7 +639,7 @@
       var kbhSonicTextNodes = card.querySelectorAll('p,h1,h2,h3,h4,span,div');
       for (var kbht = 0; kbht < kbhSonicTextNodes.length; kbht++) {
         var kbhText = exactText(kbhSonicTextNodes[kbht]);
-        if (/^Placeholder\\s*0?22(?:\\s*[—–-]\\s*featured\\s+game)?$/i.test(kbhText)) {
+        if (/^Placeholder\s*0?22(?:\s*[—–-]\s*featured\s+game)?$/i.test(kbhText)) {
           kbhSonicTextNodes[kbht].textContent = KBH_SONIC_EXE_TITLE;
         }
       }
