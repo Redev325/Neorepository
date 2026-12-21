@@ -39,23 +39,13 @@ jobs:
             throw new Error("The KBH embed secret must be a valid HTTPS URL.");
           }
 
-          if (
-            embed.protocol !== "https:" ||
-            embed.hostname !== "kbhgames.com" ||
-            embed.pathname !== "/game/vs-sonic-exe-unofficial-remastered/embed" ||
-            embed.search ||
-            embed.hash ||
-            embed.username ||
-            embed.password
-          ) {
-            throw new Error("The secret must be the exact KBH Sonic.EXE Unofficial Remastered embed URL.");
+          if (embed.protocol !== "https:" || embed.username || embed.password) {
+            throw new Error("The KBH embed secret must be a public HTTPS URL without credentials.");
           }
 
-          const safeUrl = embed.href
-            .replace(/&/g, "&amp;")
-            .replace(/"/g, "&quot;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
+          // Keep the plain URL out of the generated repository file.
+          // This is light obfuscation, not encryption or real secrecy.
+          const encodedUrl = Buffer.from(embed.href, "utf8").toString("base64");
           const title = "Vs Sonic.EXE (Unofficial Remastered)";
           const html = `<!doctype html>
           <html lang="en">
@@ -71,7 +61,7 @@ jobs:
             <div style="position:relative;width:100%">
               <div style="padding-top:62.5%"></div>
               <iframe
-                src="${safeUrl}"
+                id="kbh-sonic-exe-game"
                 title="${title}"
                 style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
                 allow="autoplay; fullscreen; encrypted-media; microphone; gamepad"
@@ -79,6 +69,12 @@ jobs:
                 referrerpolicy="strict-origin-when-cross-origin"
                 loading="lazy"></iframe>
             </div>
+            <script>
+              (function () {
+                var frame = document.getElementById("kbh-sonic-exe-game");
+                if (frame) frame.src = atob("${encodedUrl}");
+              })();
+            </script>
           </body>
           </html>
           `;
@@ -89,6 +85,9 @@ jobs:
             html,
             "utf8"
           );
+          if (html.includes("kbhgames.com")) {
+            throw new Error("The generated launcher unexpectedly contains the plain embed host.");
+          }
           console.log("Generated the local KBH Sonic.EXE Remastered launcher.");
           NODE
 
